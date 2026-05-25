@@ -1,0 +1,71 @@
+# config/one-piece-tcg.yml
+niche:
+  name: "one-piece-tcg"
+  language: "fr"
+  keywords:
+    - "carte One Piece"
+    - "One Piece TCG"
+    - "booster One Piece"
+    - "deck One Piece meta"
+    - "extension One Piece"
+    - "leak One Piece TCG"
+
+  sources:
+    reddit:
+      subreddits:
+        - "OnePieceTCG"
+        - "OnePieceCard"
+      sort: "hot"
+      time_filter: "day"
+      min_score: 30
+    rss:
+      - url: "https://onepiece-cardgame.dev/feed"
+        name: "OnePieceCardGame.dev"
+    sites:
+      - url: "https://www.tcgplayer.com/categories/trading-and-collectible-card-games/one-piece-card-game"
+        name: "TCGPlayer One Piece"
+        type: "price_trends"
+      - url: "https://nakama.network"
+        name: "Nakama Network"
+        type: "deck_lists"
+
+  writer:
+    model: "claude-sonnet-4-6"
+    tone: "passione, accessible, communautaire"
+    word_count_min: 1000
+    word_count_max: 1500
+    persona: >
+      Tu es un redacteur specialise dans le One Piece TCG.
+      Tu connais le meta, les combos, et tu parles comme un joueur
+      competitif qui partage ses analyses avec la communaute.
+
+  illustrations:
+    card_images: "extract_from_sources"
+    card_image_priority: true
+    hero: "ai_generated"
+    hero_style: "illustration One Piece style manga, couleurs vives, banniere blog"
+    fallback: "stock_photos"
+    max_images: 4
+
+  publishing:
+    platform: "shopify"
+    shop_url: "https://upcfrance.shop"
+    blog_handle: "actualites"
+    frequency: "2_per_week"
+    publish_days:
+      - "mardi"
+      - "jeudi"
+    publish_time: "10:00"
+    default_tags:
+      - "One Piece"
+      - "One Piece TCG"
+
+  seo:
+    internal_linking: true
+    max_internal_links: 4
+    link_to_products: true
+    link_to_collections: true
+    collections_to_link:
+      - "/collections/one-piece"
+      - "/collections/cartes-gradees-one-piece"
+    dedup_window_days: 30
