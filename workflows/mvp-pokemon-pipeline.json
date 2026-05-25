@@ -33,127 +33,40 @@
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000002",
       "name": "Reddit - PokemonTCG",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
       "position": [
         300,
         0
       ],
       "parameters": {
-        "method": "GET",
-        "url": "https://www.reddit.com/r/PokemonTCG/hot.json",
-        "authentication": "none",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "t",
-              "value": "day"
-            },
-            {
-              "name": "limit",
-              "value": "25"
-            }
-          ]
-        },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "User-Agent",
-              "value": "Mozilla/5.0 (compatible; UPCFranceBlog/1.0; +https://upcfrance.shop)"
-            },
-            {
-              "name": "Accept",
-              "value": "application/json"
-            }
-          ]
-        },
-        "options": {}
+        "url": "https://www.reddit.com/r/PokemonTCG/.rss?limit=25"
       }
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000003",
       "name": "Reddit - PokeInvesting",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
       "position": [
         300,
         160
       ],
       "parameters": {
-        "method": "GET",
-        "url": "https://www.reddit.com/r/PokeInvesting/hot.json",
-        "authentication": "none",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "t",
-              "value": "day"
-            },
-            {
-              "name": "limit",
-              "value": "25"
-            }
-          ]
-        },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "User-Agent",
-              "value": "Mozilla/5.0 (compatible; UPCFranceBlog/1.0; +https://upcfrance.shop)"
-            },
-            {
-              "name": "Accept",
-              "value": "application/json"
-            }
-          ]
-        },
-        "options": {}
+        "url": "https://www.reddit.com/r/PokeInvesting/.rss?limit=25"
       }
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000004",
       "name": "Reddit - Collectors",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
       "position": [
         300,
         320
       ],
       "parameters": {
-        "method": "GET",
-        "url": "https://www.reddit.com/r/pokemoncardcollectors/hot.json",
-        "authentication": "none",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "t",
-              "value": "day"
-            },
-            {
-              "name": "limit",
-              "value": "25"
-            }
-          ]
-        },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "User-Agent",
-              "value": "Mozilla/5.0 (compatible; UPCFranceBlog/1.0; +https://upcfrance.shop)"
-            },
-            {
-              "name": "Accept",
-              "value": "application/json"
-            }
-          ]
-        },
-        "options": {}
+        "url": "https://www.reddit.com/r/pokemoncardcollectors/.rss?limit=25"
       }
     },
     {

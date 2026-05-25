@@ -32,85 +32,27 @@
     {
       "id": "b2c3d4e5-0001-4f6a-9b0c-100000000002",
       "name": "Reddit - OnePieceTCG",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
       "position": [
         300,
         0
       ],
       "parameters": {
-        "method": "GET",
-        "url": "https://www.reddit.com/r/OnePieceTCG/hot.json",
-        "authentication": "none",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "t",
-              "value": "day"
-            },
-            {
-              "name": "limit",
-              "value": "25"
-            }
-          ]
-        },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "User-Agent",
-              "value": "Mozilla/5.0 (compatible; UPCFranceBlog/1.0; +https://upcfrance.shop)"
-            },
-            {
-              "name": "Accept",
-              "value": "application/json"
-            }
-          ]
-        },
-        "options": {}
+        "url": "https://www.reddit.com/r/OnePieceTCG/.rss?limit=25"
       }
     },
     {
       "id": "b2c3d4e5-0001-4f6a-9b0c-100000000003",
       "name": "Reddit - OnePieceCard",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
       "position": [
         300,
         160
       ],
       "parameters": {
-        "method": "GET",
-        "url": "https://www.reddit.com/r/OnePieceCard/hot.json",
-        "authentication": "none",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "t",
-              "value": "day"
-            },
-            {
-              "name": "limit",
-              "value": "25"
-            }
-          ]
-        },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "User-Agent",
-              "value": "Mozilla/5.0 (compatible; UPCFranceBlog/1.0; +https://upcfrance.shop)"
-            },
-            {
-              "name": "Accept",
-              "value": "application/json"
-            }
-          ]
-        },
-        "options": {}
+        "url": "https://www.reddit.com/r/OnePieceCard/.rss?limit=25"
       }
     },
     {
