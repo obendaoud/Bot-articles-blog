@@ -1,0 +1,77 @@
+# config/pokemon-tcg.yml
+niche:
+  name: "pokemon-tcg"
+  language: "fr"
+  keywords:
+    - "carte Pokemon"
+    - "Pokemon TCG"
+    - "booster Pokemon"
+    - "carte rare Pokemon"
+    - "extension Pokemon"
+    - "leak Pokemon"
+    - "Pokemon edition 1"
+    - "carte gradee Pokemon"
+
+  sources:
+    reddit:
+      subreddits:
+        - "PokemonTCG"
+        - "pokemoncardcollectors"
+        - "PokeInvesting"
+      sort: "hot"
+      time_filter: "day"
+      min_score: 50
+    rss:
+      - url: "https://www.pokebeach.com/feed"
+        name: "PokeBeach"
+    sites:
+      - url: "https://www.pokemon.com/fr/nouvelles-pokemon"
+        name: "Pokemon.com FR"
+        selector: ".news-list a"
+      - url: "https://www.tcgplayer.com/categories/trading-and-collectible-card-games/pokemon"
+        name: "TCGPlayer"
+        type: "price_trends"
+
+  writer:
+    model: "claude-sonnet-4-6"
+    tone: "passione, accessible, communautaire"
+    word_count_min: 1200
+    word_count_max: 1800
+    persona: >
+      Tu es un redacteur specialise dans les cartes Pokemon TCG.
+      Tu suis le marche de pres, tu connais les extensions, les cotes,
+      et tu parles comme un vrai fan qui partage ses connaissances.
+      Ton style est naturel, engage, avec des opinions argumentees.
+
+  illustrations:
+    card_images: "extract_from_sources"
+    card_image_priority: true
+    hero: "ai_generated"
+    hero_style: "illustration Pokemon coloree, style digital art, banniere blog"
+    fallback: "stock_photos"
+    max_images: 5
+
+  publishing:
+    platform: "shopify"
+    shop_url: "https://upcfrance.shop"
+    blog_handle: "actualites"
+    frequency: "3_per_week"
+    publish_days:
+      - "lundi"
+      - "mercredi"
+      - "vendredi"
+    publish_time: "09:00"
+    default_tags:
+      - "Pokemon"
+      - "Pokemon TCG"
+
+  seo:
+    internal_linking: true
+    max_internal_links: 5
+    link_to_products: true
+    link_to_collections: true
+    collections_to_link:
+      - "/collections/pokemon"
+      - "/collections/cartes-gradees"
+      - "/collections/cartes-a-l-unite"
+    dedup_window_days: 30
