@@ -6,7 +6,10 @@
       "name": "Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
-      "position": [250, 300],
+      "position": [
+        250,
+        300
+      ],
       "parameters": {}
     },
     {
@@ -14,7 +17,10 @@
       "name": "Format Error",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "parameters": {
         "jsCode": "const execution = $input.first().json;\nconst workflowName = execution.workflow?.name || 'Unknown';\nconst errorNode = execution.execution?.error?.node?.name || 'Unknown';\nconst errorMessage = execution.execution?.error?.message || 'No error message';\nconst timestamp = new Date().toISOString();\nreturn [{ json: { workflowName, errorNode, errorMessage, timestamp } }];"
       }
@@ -24,7 +30,10 @@
       "name": "Slack - Error Notification",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "={{$env.SLACK_WEBHOOK_URL}}",
@@ -71,5 +80,6 @@
   "staticData": null,
   "tags": [],
   "triggerCount": 1,
-  "pinData": {}
+  "pinData": {},
+  "id": "3"
 }
