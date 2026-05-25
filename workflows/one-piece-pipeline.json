@@ -483,7 +483,7 @@
     },
     {
       "id": "b2c3d4e5-0001-4f6a-9b0c-100000000022",
-      "name": "Shopify - Create Article",
+      "name": "Preview - Save Article",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -492,9 +492,8 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://{{ $env.SHOPIFY_STORE }}.myshopify.com/admin/api/2024-01/blogs/{{ $env.SHOPIFY_BLOG_ID }}/articles.json",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "url": "http://host.docker.internal:3000/article",
+        "authentication": "none",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -506,14 +505,8 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"article\": {\n    \"title\": \"{{ $('Internal Links').first().json.title }}\",\n    \"body_html\": {{ JSON.stringify($('Internal Links').first().json.body_html) }},\n    \"author\": \"UPC France\",\n    \"tags\": \"{{ $('Internal Links').first().json.tags.join(', ') }}\",\n    \"handle\": \"{{ $('Internal Links').first().json.slug }}\",\n    \"metafields\": [\n      {\n        \"key\": \"description_tag\",\n        \"value\": \"{{ $('Internal Links').first().json.meta_description }}\",\n        \"type\": \"single_line_text_field\",\n        \"namespace\": \"global\"\n      }\n    ],\n    \"published\": true\n  }\n}",
+        "jsonBody": "={{ JSON.stringify({ title: $('Internal Links').first().json.title, slug: $('Internal Links').first().json.slug, bodyHtml: $('Internal Links').first().json.body_html, metaDescription: $('Internal Links').first().json.meta_description, tags: $('Internal Links').first().json.tags, sourcesUsed: $('Internal Links').first().json.sources_used || [], niche: $('Internal Links').first().json.niche || 'pokemon-tcg' }) }}",
         "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "",
-          "name": "Shopify Admin API"
-        }
       }
     },
     {
@@ -804,23 +797,12 @@
       "main": [
         [
           {
-            "node": "Shopify - Create Article",
+            "node": "Preview - Save Article",
             "type": "main",
             "index": 0
           }
         ],
         []
-      ]
-    },
-    "Shopify - Create Article": {
-      "main": [
-        [
-          {
-            "node": "Log Publication",
-            "type": "main",
-            "index": 0
-          }
-        ]
       ]
     },
     "Log Publication": {
@@ -850,6 +832,17 @@
         [
           {
             "node": "Slack - Publication Confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preview - Save Article": {
+      "main": [
+        [
+          {
+            "node": "Log Publication",
             "type": "main",
             "index": 0
           }

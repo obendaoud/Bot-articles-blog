@@ -4,3 +4,4 @@ node_modules/
 .DS_Store
 postgres_data/
 n8n_data/
+preview-output/*.json

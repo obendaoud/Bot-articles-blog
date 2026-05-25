@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{META_DESCRIPTION}}">
+  <title>{{TITLE}} — UPC France Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #1a1a1a; line-height: 1.7; }
+    .preview-banner { background: #ff6b00; color: #fff; text-align: center; padding: 10px; font-size: 14px; position: sticky; top: 0; z-index: 100; }
+    .preview-banner a { color: #fff; margin-left: 12px; }
+    .container { max-width: 780px; margin: 0 auto; padding: 40px 20px; }
+    .meta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .meta .tag { background: #e8e8e8; border-radius: 4px; padding: 4px 10px; font-size: 13px; }
+    .meta .tag.niche { background: #ff6b00; color: #fff; }
+    .meta .date { color: #666; font-size: 13px; line-height: 28px; }
+    h1 { font-size: 2.2em; line-height: 1.2; margin-bottom: 16px; }
+    .meta-desc { color: #555; font-style: italic; border-left: 3px solid #ff6b00; padding-left: 16px; margin-bottom: 32px; }
+    article { background: #fff; border-radius: 8px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    article h2 { font-size: 1.5em; margin: 32px 0 16px; padding-bottom: 8px; border-bottom: 2px solid #f0f0f0; }
+    article h3 { font-size: 1.2em; margin: 24px 0 12px; }
+    article p { margin-bottom: 16px; }
+    article ul, article ol { margin: 0 0 16px 24px; }
+    article li { margin-bottom: 8px; }
+    article img { max-width: 100%; height: auto; border-radius: 6px; margin: 16px 0; }
+    article figure { margin: 20px 0; text-align: center; }
+    article figure img { max-width: 300px; }
+    article figcaption { font-size: 13px; color: #666; margin-top: 8px; }
+    article a { color: #ff6b00; text-decoration: none; }
+    article a:hover { text-decoration: underline; }
+    .card-image img { border: 1px solid #e0e0e0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .product-cta { background: #fff8f0; border: 1px solid #ff6b00; border-radius: 8px; padding: 16px; margin: 20px 0; text-align: center; }
+    .product-cta a { font-weight: 600; }
+    .stats { background: #fff; border-radius: 8px; padding: 24px; margin-top: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .stats h3 { margin-bottom: 12px; font-size: 1em; color: #666; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .stat { background: #f9f9f9; border-radius: 6px; padding: 12px; text-align: center; }
+    .stat .value { font-size: 1.4em; font-weight: 700; color: #ff6b00; }
+    .stat .label { font-size: 12px; color: #888; }
+    .sources { margin-top: 24px; background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .sources h3 { margin-bottom: 12px; font-size: 1em; color: #666; }
+    .sources ul { list-style: none; padding: 0; }
+    .sources li { padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+    .sources li:last-child { border: none; }
+    .actions { display: flex; gap: 12px; justify-content: center; margin-top: 32px; }
+    .actions a { display: inline-block; padding: 12px 32px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 16px; }
+    .btn-approve { background: #22c55e; color: #fff; }
+    .btn-reject { background: #ef4444; color: #fff; }
+    .btn-approve:hover { background: #16a34a; }
+    .btn-reject:hover { background: #dc2626; }
+    footer { text-align: center; padding: 40px; color: #999; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    PREVIEW — Cet article n'est pas encore publie
+    <a href="/">Retour a la liste</a>
+  </div>
+  <div class="container">
+    <div class="meta">
+      <span class="tag niche">{{NICHE}}</span>
+      {{TAGS_HTML}}
+      <span class="date">{{DATE}}</span>
+    </div>
+    <h1>{{TITLE}}</h1>
+    <p class="meta-desc">{{META_DESCRIPTION}}</p>
+    <article>
+      {{BODY_HTML}}
+    </article>
+    <div class="stats">
+      <h3>Statistiques de l'article</h3>
+      <div class="stats-grid">
+        <div class="stat"><div class="value">{{WORD_COUNT}}</div><div class="label">Mots</div></div>
+        <div class="stat"><div class="value">{{IMAGE_COUNT}}</div><div class="label">Images</div></div>
+        <div class="stat"><div class="value">{{LINK_COUNT}}</div><div class="label">Liens internes</div></div>
+        <div class="stat"><div class="value">{{SOURCE_COUNT}}</div><div class="label">Sources</div></div>
+      </div>
+    </div>
+    <div class="sources">
+      <h3>Sources utilisees</h3>
+      <ul>{{SOURCES_HTML}}</ul>
+    </div>
+    <div class="actions">
+      <a href="/approve/{{SLUG}}" class="btn-approve">Approuver</a>
+      <a href="/reject/{{SLUG}}" class="btn-reject">Rejeter</a>
+    </div>
+  </div>
+  <footer>UPC France — Preview Bot Articles Blog</footer>
+</body>
+</html>
