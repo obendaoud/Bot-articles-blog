@@ -40,9 +40,8 @@
       ],
       "parameters": {
         "method": "GET",
-        "url": "https://oauth.reddit.com/r/OnePieceTCG/hot",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "url": "https://www.reddit.com/r/OnePieceTCG/hot.json",
+        "authentication": "none",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -66,12 +65,6 @@
           ]
         },
         "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "",
-          "name": "Reddit OAuth"
-        }
       }
     },
     {
@@ -85,9 +78,8 @@
       ],
       "parameters": {
         "method": "GET",
-        "url": "https://oauth.reddit.com/r/OnePieceCard/hot",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "url": "https://www.reddit.com/r/OnePieceCard/hot.json",
+        "authentication": "none",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -111,12 +103,6 @@
           ]
         },
         "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "",
-          "name": "Reddit OAuth"
-        }
       }
     },
     {
@@ -205,8 +191,7 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -224,12 +209,6 @@
         "specifyBody": "json",
         "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 2000,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.briefPrompt }}\"\n    }\n  ]\n}",
         "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "",
-          "name": "Anthropic API Key"
-        }
       }
     },
     {
@@ -272,8 +251,7 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -291,12 +269,6 @@
         "specifyBody": "json",
         "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 4000,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.writePrompt }}\"\n    }\n  ]\n}",
         "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "",
-          "name": "Anthropic API Key"
-        }
       }
     },
     {
@@ -339,8 +311,7 @@
       "parameters": {
         "method": "GET",
         "url": "https://api.unsplash.com/search/photos",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -359,12 +330,6 @@
           ]
         },
         "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "",
-          "name": "Unsplash API Key"
-        }
       }
     },
     {
