@@ -61,7 +61,11 @@
           "parameters": [
             {
               "name": "User-Agent",
-              "value": "n8n-seo-bot/1.0"
+              "value": "Mozilla/5.0 (compatible; UPCFranceBlog/1.0; +https://upcfrance.shop)"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
             }
           ]
         },
@@ -99,7 +103,11 @@
           "parameters": [
             {
               "name": "User-Agent",
-              "value": "n8n-seo-bot/1.0"
+              "value": "Mozilla/5.0 (compatible; UPCFranceBlog/1.0; +https://upcfrance.shop)"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
             }
           ]
         },
@@ -137,7 +145,11 @@
           "parameters": [
             {
               "name": "User-Agent",
-              "value": "n8n-seo-bot/1.0"
+              "value": "Mozilla/5.0 (compatible; UPCFranceBlog/1.0; +https://upcfrance.shop)"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
             }
           ]
         },
