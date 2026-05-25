@@ -20,6 +20,7 @@ services:
       - DB_POSTGRESDB_USER=${POSTGRES_USER:-n8n}
       - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD:-n8n_secret}
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-change-this-encryption-key}
+      - N8N_SECURE_COOKIE=false
       - GENERIC_TIMEZONE=Europe/Paris
     volumes:
       - n8n_data:/home/node/.n8n
