@@ -67,3 +67,20 @@ CREATE INDEX idx_articles_created ON articles(created_at DESC);
 CREATE INDEX idx_sources_url ON sources_index(url);
 CREATE INDEX idx_sources_niche ON sources_index(niche_id, collected_at DESC);
 CREATE INDEX idx_links_niche ON links_index(niche_id);
+
+CREATE TABLE IF NOT EXISTS products_cache (
+    id SERIAL PRIMARY KEY,
+    niche_id INTEGER REFERENCES niches(id),
+    shopify_product_id VARCHAR(100) UNIQUE NOT NULL,
+    title VARCHAR(500),
+    handle VARCHAR(500),
+    tags JSONB DEFAULT '[]',
+    product_type VARCHAR(200),
+    price_min DECIMAL(10,2),
+    price_max DECIMAL(10,2),
+    image_url VARCHAR(1000),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_products_niche ON products_cache(niche_id);
+CREATE INDEX idx_products_title ON products_cache USING gin(to_tsvector('french', title));

@@ -22,6 +22,10 @@
 ├── scripts/
 │   ├── db/
 │   │   └── schema.sql                 # CREATE - PostgreSQL schema
+│   ├── card-api/
+│   │   ├── tcgdex-client.js           # CREATE - TCGdex API wrapper (FR cards, sets)
+│   │   ├── pokemontcg-client.js       # CREATE - PokemonTCG API wrapper (prices, images HD)
+│   │   └── card-enricher.js           # CREATE - Combine both APIs, match cards in text
 │   ├── collector/
 │   │   ├── reddit-collector.js        # CREATE - Reddit API fetcher
 │   │   ├── rss-collector.js           # CREATE - RSS feed parser
@@ -37,7 +41,8 @@
 │   │   ├── card-image-extractor.js    # CREATE - Extract card images from sources
 │   │   └── stock-image-fetcher.js     # CREATE - Fetch from Unsplash/Pexels
 │   ├── linker/
-│   │   └── internal-linker.js         # CREATE - Insert internal links in HTML
+│   │   ├── internal-linker.js         # CREATE - Insert internal links in HTML
+│   │   └── product-linker.js          # CREATE - Match articles to Shopify products
 │   └── publisher/
 │       └── shopify-publisher.js       # CREATE - Format + publish to Shopify
 ├── tests/
@@ -48,6 +53,8 @@
 │   └── fixtures/                      # CREATE - Test fixtures (sample data)
 │       ├── reddit-posts.json
 │       ├── rss-items.json
+│       ├── tcgdex-set-response.json   # CREATE - Sample TCGdex API response
+│       ├── pokemontcg-card-response.json # CREATE - Sample PokemonTCG API response
 │       └── sample-article.json
 ├── workflows/
 │   ├── mvp-pokemon-pipeline.json      # CREATE - Main n8n workflow export
@@ -67,7 +74,7 @@
 
 ---
 
-## Phase 1 : MVP Pokemon (Tasks 1-10)
+## Phase 1 : MVP Pokemon (Tasks 1-11)
 
 ---
 
@@ -439,7 +446,295 @@ git commit -m "chore: init Node.js project with vitest and test fixtures"
 
 ---
 
-### Task 5: Collector — Reddit Source
+### Task 5: Card API Wrapper — TCGdex + PokemonTCG
+
+**Files:**
+- Create: `scripts/card-api/tcgdex-client.js`
+- Create: `scripts/card-api/pokemontcg-client.js`
+- Create: `scripts/card-api/card-enricher.js`
+- Create: `tests/card-api.test.js`
+- Create: `tests/fixtures/tcgdex-set-response.json`
+- Create: `tests/fixtures/pokemontcg-card-response.json`
+
+- [ ] **Step 1: Create test fixtures from real API responses**
+
+```json
+// tests/fixtures/tcgdex-set-response.json
+{
+  "id": "sv04",
+  "name": "Faille Paradoxe",
+  "logo": "https://assets.tcgdex.net/fr/sv/sv04/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv04/symbol",
+  "cardCount": { "total": 182, "official": 182 },
+  "cards": [
+    {
+      "id": "sv04-1",
+      "localId": "1",
+      "name": "Chenipan",
+      "image": "https://assets.tcgdex.net/fr/sv/sv04/001/high"
+    },
+    {
+      "id": "sv04-100",
+      "localId": "100",
+      "name": "Dracaufeu ex",
+      "image": "https://assets.tcgdex.net/fr/sv/sv04/100/high"
+    }
+  ]
+}
+```
+
+```json
+// tests/fixtures/pokemontcg-card-response.json
+{
+  "data": [
+    {
+      "id": "sv4-100",
+      "name": "Charizard ex",
+      "supertype": "Pokemon",
+      "subtypes": ["Stage 2", "ex"],
+      "hp": "330",
+      "types": ["Fire"],
+      "set": {
+        "id": "sv4",
+        "name": "Paradox Rift",
+        "series": "Scarlet & Violet"
+      },
+      "number": "100",
+      "rarity": "Double Rare",
+      "images": {
+        "small": "https://images.pokemontcg.io/sv4/100.png",
+        "large": "https://images.pokemontcg.io/sv4/100_hires.png"
+      },
+      "tcgplayer": {
+        "url": "https://prices.pokemontcg.io/tcgplayer/sv4-100",
+        "prices": {
+          "holofoil": { "low": 8.5, "mid": 12.0, "high": 18.0, "market": 11.5 }
+        }
+      },
+      "cardmarket": {
+        "url": "https://prices.pokemontcg.io/cardmarket/sv4-100",
+        "prices": {
+          "averageSellPrice": 10.25,
+          "lowPrice": 7.5,
+          "trendPrice": 11.0
+        }
+      }
+    }
+  ]
+}
+```
+
+- [ ] **Step 2: Write the failing tests**
+
+```js
+// tests/card-api.test.js
+import { describe, it, expect } from 'vitest';
+import { searchSetFr, searchCardFr, buildCardImageUrl } from '../scripts/card-api/tcgdex-client.js';
+import { searchCardByName, extractPrices, extractImageHd } from '../scripts/card-api/pokemontcg-client.js';
+import { enrichArticleWithCards, detectCardNames } from '../scripts/card-api/card-enricher.js';
+import tcgdexFixture from './fixtures/tcgdex-set-response.json';
+import pokemontcgFixture from './fixtures/pokemontcg-card-response.json';
+
+describe('TCGdex Client', () => {
+  it('parses set response and extracts card list', () => {
+    const cards = searchSetFr(tcgdexFixture);
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toEqual({
+      id: 'sv04-1',
+      name: 'Chenipan',
+      imageUrl: 'https://assets.tcgdex.net/fr/sv/sv04/001/high.png',
+      set: 'Faille Paradoxe',
+      lang: 'fr',
+    });
+  });
+
+  it('builds correct image URL with extension', () => {
+    const url = buildCardImageUrl('https://assets.tcgdex.net/fr/sv/sv04/001/high');
+    expect(url).toBe('https://assets.tcgdex.net/fr/sv/sv04/001/high.png');
+  });
+});
+
+describe('PokemonTCG Client', () => {
+  it('extracts card data with prices', () => {
+    const card = searchCardByName(pokemontcgFixture);
+    expect(card).toEqual({
+      id: 'sv4-100',
+      name: 'Charizard ex',
+      rarity: 'Double Rare',
+      types: ['Fire'],
+      hp: '330',
+      set: 'Paradox Rift',
+      imageUrl: 'https://images.pokemontcg.io/sv4/100_hires.png',
+      prices: expect.objectContaining({
+        cardmarket: expect.objectContaining({ trendPrice: 11.0 }),
+      }),
+    });
+  });
+
+  it('extracts Cardmarket prices', () => {
+    const prices = extractPrices(pokemontcgFixture.data[0]);
+    expect(prices.cardmarket.trendPrice).toBe(11.0);
+    expect(prices.tcgplayer.market).toBe(11.5);
+  });
+});
+
+describe('Card Enricher', () => {
+  it('detects card names in text', () => {
+    const text = 'Le nouveau Dracaufeu ex de Faille Paradoxe est incroyable. Chenipan aussi.';
+    const cardNames = detectCardNames(text, [
+      { name: 'Dracaufeu ex', id: 'sv04-100' },
+      { name: 'Chenipan', id: 'sv04-1' },
+      { name: 'Pikachu V', id: 'sv04-50' },
+    ]);
+    expect(cardNames).toEqual(['Dracaufeu ex', 'Chenipan']);
+  });
+});
+```
+
+- [ ] **Step 3: Run tests to verify they fail**
+
+```bash
+npm test -- tests/card-api.test.js
+```
+
+Expected: FAIL — modules not found.
+
+- [ ] **Step 4: Implement TCGdex client**
+
+```js
+// scripts/card-api/tcgdex-client.js
+
+const TCGDEX_BASE = 'https://api.tcgdex.net/v2/fr';
+
+export function searchSetFr(setResponse) {
+  return (setResponse.cards || []).map(card => ({
+    id: card.id,
+    name: card.name,
+    imageUrl: buildCardImageUrl(card.image),
+    set: setResponse.name,
+    lang: 'fr',
+  }));
+}
+
+export function searchCardFr(cardResponse) {
+  return {
+    id: cardResponse.id,
+    name: cardResponse.name,
+    imageUrl: buildCardImageUrl(cardResponse.image),
+    set: cardResponse.set?.name || '',
+    lang: 'fr',
+  };
+}
+
+export function buildCardImageUrl(baseUrl) {
+  if (!baseUrl) return '';
+  return baseUrl.endsWith('.png') ? baseUrl : `${baseUrl}.png`;
+}
+
+export function buildSetUrl(setId) {
+  return `${TCGDEX_BASE}/sets/${setId}`;
+}
+
+export function buildCardUrl(cardId) {
+  return `${TCGDEX_BASE}/cards/${cardId}`;
+}
+```
+
+- [ ] **Step 5: Implement PokemonTCG client**
+
+```js
+// scripts/card-api/pokemontcg-client.js
+
+const POKEMONTCG_BASE = 'https://api.pokemontcg.io/v2';
+
+export function searchCardByName(response) {
+  const card = response.data?.[0];
+  if (!card) return null;
+  return {
+    id: card.id,
+    name: card.name,
+    rarity: card.rarity || 'Unknown',
+    types: card.types || [],
+    hp: card.hp || '',
+    set: card.set?.name || '',
+    imageUrl: extractImageHd(card),
+    prices: extractPrices(card),
+  };
+}
+
+export function extractPrices(card) {
+  return {
+    tcgplayer: card.tcgplayer?.prices?.holofoil || card.tcgplayer?.prices?.normal || {},
+    cardmarket: card.cardmarket?.prices || {},
+  };
+}
+
+export function extractImageHd(card) {
+  return card.images?.large || card.images?.small || '';
+}
+
+export function buildSearchUrl(cardName) {
+  return `${POKEMONTCG_BASE}/cards?q=name:"${encodeURIComponent(cardName)}"&pageSize=1`;
+}
+```
+
+- [ ] **Step 6: Implement Card Enricher**
+
+```js
+// scripts/card-api/card-enricher.js
+
+export function detectCardNames(text, knownCards) {
+  return knownCards
+    .filter(card => text.includes(card.name))
+    .map(card => card.name);
+}
+
+export function buildCardInsert(card, prices) {
+  const priceText = prices?.cardmarket?.trendPrice
+    ? ` — Prix Cardmarket : ~${prices.cardmarket.trendPrice.toFixed(2)} EUR`
+    : '';
+  return {
+    name: card.name,
+    imageUrl: card.imageUrl,
+    alt: `Carte ${card.name} - ${card.set}`,
+    caption: `${card.name} (${card.set})${priceText}`,
+    priceData: prices,
+  };
+}
+
+export function enrichArticleWithCards(html, cardInserts) {
+  let enriched = html;
+  for (const card of cardInserts) {
+    const mention = new RegExp(`(${escapeRegex(card.name)})`, 'i');
+    const imgTag = `<figure class="card-image"><img src="${card.imageUrl}" alt="${card.alt}" loading="lazy"/><figcaption>${card.caption}</figcaption></figure>`;
+    enriched = enriched.replace(mention, `$1\n${imgTag}`);
+  }
+  return enriched;
+}
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+```
+
+- [ ] **Step 7: Run tests to verify they pass**
+
+```bash
+npm test -- tests/card-api.test.js
+```
+
+Expected: All tests PASS.
+
+- [ ] **Step 8: Commit**
+
+```bash
+git add scripts/card-api/ tests/card-api.test.js tests/fixtures/tcgdex-set-response.json tests/fixtures/pokemontcg-card-response.json
+git commit -m "feat: add card API wrapper (TCGdex + PokemonTCG) with enricher"
+```
+
+---
+
+### Task 6: Collector — Reddit Source
 
 **Files:**
 - Create: `scripts/collector/reddit-collector.js`
@@ -561,7 +856,7 @@ git commit -m "feat: add Reddit collector with normalize, filter, leak detection
 
 ---
 
-### Task 6: Collector — RSS Source
+### Task 7: Collector — RSS Source
 
 **Files:**
 - Create: `scripts/collector/rss-collector.js`
@@ -661,7 +956,7 @@ git commit -m "feat: add RSS collector with normalize and image extraction"
 
 ---
 
-### Task 7: Collector — Merge, Normalize & Dedup
+### Task 8: Collector — Merge, Normalize & Dedup
 
 **Files:**
 - Create: `scripts/collector/merge-normalize.js`
@@ -782,7 +1077,7 @@ git commit -m "feat: add merge, dedup, min-source validation for collector"
 
 ---
 
-### Task 8: Analyzer — Content Scoring & Brief Generation
+### Task 9: Analyzer — Content Scoring & Brief Generation
 
 **Files:**
 - Create: `scripts/analyzer/content-scorer.js`
@@ -930,7 +1225,7 @@ git commit -m "feat: add content scorer and brief generator for analyzer"
 
 ---
 
-### Task 9: Writer — Article Generation
+### Task 10: Writer — Article Generation
 
 **Files:**
 - Create: `scripts/writer/article-writer.js`
@@ -1091,7 +1386,7 @@ git commit -m "feat: add article writer with prompt builder and validation"
 
 ---
 
-### Task 10: Internal Linker
+### Task 11: Internal Linker + Product Linker
 
 **Files:**
 - Create: `scripts/linker/internal-linker.js`
@@ -1272,7 +1567,7 @@ git commit -m "feat: add internal linker with keyword matching and HTML injectio
 
 ---
 
-### Task 11: Build the n8n MVP Workflow — Collector Nodes
+### Task 12: Build the n8n MVP Workflow — Collector Nodes
 
 This task and the following tasks (12-15) are built directly in the n8n UI. After each is wired up, export the workflow JSON to `workflows/`.
 
@@ -1418,7 +1713,7 @@ git commit -m "feat: add n8n MVP workflow — collector nodes (Reddit + RSS)"
 
 ---
 
-### Task 12: Build n8n Workflow — Analyzer + Writer Nodes
+### Task 13: Build n8n Workflow — Analyzer + Writer Nodes
 
 **Files:**
 - Modify: `workflows/mvp-pokemon-pipeline.json` (re-export)
@@ -1525,7 +1820,7 @@ git commit -m "feat: add analyzer + writer nodes to n8n pipeline"
 
 ---
 
-### Task 13: Build n8n Workflow — Illustrator Nodes
+### Task 14: Build n8n Workflow — Illustrator + Card API Nodes
 
 **Files:**
 - Modify: `workflows/mvp-pokemon-pipeline.json` (re-export)
@@ -1613,7 +1908,7 @@ git commit -m "feat: add illustrator nodes (card images from sources + Unsplash 
 
 ---
 
-### Task 14: Build n8n Workflow — Reviewer (Slack Notification + Webhook Wait)
+### Task 15: Build n8n Workflow — Reviewer (Slack Notification + Webhook Wait)
 
 **Files:**
 - Modify: `workflows/mvp-pokemon-pipeline.json` (re-export)
@@ -1682,7 +1977,7 @@ git commit -m "feat: add reviewer nodes (Slack notification + webhook approval)"
 
 ---
 
-### Task 15: Build n8n Workflow — Publisher (Shopify)
+### Task 16: Build n8n Workflow — Publisher (Shopify)
 
 **Files:**
 - Modify: `workflows/mvp-pokemon-pipeline.json` (re-export)
@@ -1743,7 +2038,7 @@ git commit -m "feat: add Shopify publisher + publication confirmation"
 
 ---
 
-### Task 16: n8n Error Workflow
+### Task 17: n8n Error Workflow
 
 **Files:**
 - Create: `workflows/error-handler.json`
@@ -1797,7 +2092,7 @@ git commit -m "feat: add error handler workflow with Slack notifications"
 
 ---
 
-### Task 17: One Piece Niche Config
+### Task 18: One Piece Niche Config
 
 **Files:**
 - Create: `config/one-piece-tcg.yml`
@@ -1887,7 +2182,7 @@ git commit -m "feat: add One Piece TCG niche configuration"
 
 ---
 
-### Task 18: Duplicate n8n Workflow for One Piece
+### Task 19: Duplicate n8n Workflow for One Piece
 
 **Files:**
 - Create: `workflows/one-piece-pipeline.json`
@@ -1937,7 +2232,7 @@ git commit -m "feat: add One Piece TCG pipeline workflow"
 
 ---
 
-### Task 19: Internal Linker Integration in n8n
+### Task 20: Internal Linker + Product Linker Integration in n8n
 
 **Files:**
 - Modify: `workflows/mvp-pokemon-pipeline.json` (re-export)
@@ -2015,7 +2310,7 @@ git commit -m "feat: integrate internal linker with PostgreSQL index in both pip
 
 ---
 
-### Task 20: Seed Database + First Test Run
+### Task 21: Seed Database + First Test Run
 
 **Files:**
 - Create: `scripts/db/seed-niches.sql`

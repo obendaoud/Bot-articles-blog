@@ -1,7 +1,7 @@
 # SEO Article Bot - Design Specification
 
 **Date:** 2026-05-25
-**Status:** Draft v2
+**Status:** Draft v3 — Card API enrichment + product linking
 **Auteur:** Ouahid
 
 ---
@@ -308,12 +308,13 @@ n8n remplace l'architecture custom (queue + modules Node.js) par un workflow vis
 
 ### 4.4 Illustrator
 
-Trois strategies d'images, combinees selon le contexte :
+Quatre strategies d'images, par ordre de priorite :
 
-- **Branche 1 — Images de cartes (sources)** : le Collector extrait les images de cartes depuis les articles sources (PokeBeach, Serebii, Pokemon.com, TCGPlayer). Node Code (JS) filtre les images pertinentes par taille/ratio (cartes = format portrait typique), les telecharge et les associe aux sections de l'article qui les mentionnent.
-- **Branche 2 — Image hero (IA)** : Node HTTP vers DALL-E 3 / Stability AI pour generer une illustration hero thematique (banniere de l'article, pas une reproduction de carte).
-- **Branche 3 — Photos stock (fallback)** : Node HTTP vers Unsplash/Pexels si pas assez d'images de cartes disponibles.
-- **Merge** : associe chaque image a sa position dans l'article et genere le texte alt SEO. Les images de cartes ont priorite sur le stock.
+- **Branche 1 — Images de cartes (APIs)** : Node HTTP vers TCGdex et PokemonTCG API pour recuperer les images HD officielles des cartes mentionnees dans l'article. Priorite absolue : ces images sont de haute qualite, libres, et directement pertinentes.
+- **Branche 2 — Images de cartes (sources)** : le Collector extrait les images de cartes depuis les articles sources (PokeBeach, Serebii, Pokemon.com). Fallback quand la carte n'est pas encore dans les APIs (leaks, previews).
+- **Branche 3 — Image hero (IA)** : Node HTTP vers DALL-E 3 / Stability AI pour generer une illustration hero thematique (banniere de l'article, pas une reproduction de carte).
+- **Branche 4 — Photos stock (fallback)** : Node HTTP vers Unsplash/Pexels si pas assez d'images disponibles.
+- **Merge** : associe chaque image a sa position dans l'article et genere le texte alt SEO. Les images de cartes (API puis sources) ont priorite sur le stock.
 
 ### 4.5 Internal Linker
 
@@ -342,6 +343,95 @@ Trois strategies d'images, combinees selon le contexte :
   - Applique les tags, categories, meta SEO
   - Planifie la date de publication si configuree
 - **Node Code** : met a jour l'index de maillage avec le nouvel article
+
+---
+
+## 4bis. Enrichissement par APIs Cartes
+
+### APIs utilisees
+
+Deux APIs open-source complementaires pour enrichir les articles avec des donnees de cartes :
+
+| API | URL | Donnees | Langue | Limite |
+|-----|-----|---------|--------|--------|
+| **PokemonTCG API** | `api.pokemontcg.io/v2` | Images HD, prix (TCGPlayer + Cardmarket), stats, rarete, types | EN | 250 req/jour (free), 20k avec cle |
+| **TCGdex** | `api.tcgdex.net/v2` | Images, noms FR, sets FR, categories | FR (multi) | Illimitee, open-source |
+
+### Strategie d'enrichissement
+
+Pour chaque article genere, le pipeline detecte les noms de cartes et de sets mentionnes, puis :
+
+1. **TCGdex** (priorite FR) : recherche par set (`/v2/fr/sets/{id}`) pour obtenir les noms francais des cartes et les images
+2. **PokemonTCG API** (complement) : recherche par nom (`/v2/cards?q=name:{name}`) pour les prix Cardmarket/TCGPlayer et images HD
+3. **Fusion** : combine les donnees FR (TCGdex) avec les prix (PokemonTCG) pour un encart enrichi dans l'article
+
+### Donnees injectees dans l'article
+
+- **Image HD de la carte** (depuis les APIs, pas de scraping) avec texte alt SEO
+- **Prix marche** : fourchette Cardmarket (min/avg/trend) quand disponible
+- **Rarete et type** : badges visuels dans l'article
+- **Lien produit** : si la carte est en vente sur upcfrance.shop, lien direct vers le produit Shopify
+
+### Endpoints cles
+
+```
+# TCGdex — sets en francais
+GET https://api.tcgdex.net/v2/fr/sets
+GET https://api.tcgdex.net/v2/fr/sets/{setId}
+GET https://api.tcgdex.net/v2/fr/cards/{cardId}
+
+# PokemonTCG — recherche cartes + prix
+GET https://api.pokemontcg.io/v2/cards?q=name:{name}
+GET https://api.pokemontcg.io/v2/cards/{id}
+GET https://api.pokemontcg.io/v2/sets/{setId}
+```
+
+### Impact sur les modules
+
+- **Collector** : pas de changement (collecte toujours depuis Reddit, RSS, Scrapy)
+- **Analyzer** : extrait les noms de cartes/sets du contenu brut et les ajoute au brief
+- **Writer** : le prompt inclut les donnees de cartes (prix, rarete) pour un contenu plus riche
+- **Illustrator** : images de cartes depuis les APIs (priorite #1), puis images sources, puis stock
+- **Internal Linker** : enrichi avec le lien carte → produit Shopify exact
+
+---
+
+## 4ter. Liens produits specifiques (article → produit Shopify)
+
+Au-dela du maillage par collections, le linker identifie les produits exacts a lier :
+
+### Strategie de matching
+
+1. **Par nom de set/extension** : si l'article parle de "Prismatic Evolutions", chercher les produits Shopify contenant "Prismatic Evolutions" dans le titre
+2. **Par nom de carte** : si une carte specifique est mentionnee (ex: "Dracaufeu VSTAR"), chercher le produit exact
+3. **Par tag produit** : utiliser les tags Shopify pour matcher (tag "SV04" = set Surging Sparks)
+
+### Implementation
+
+- **Node HTTP** : `GET /admin/api/2024-01/products.json?title={search}` pour chercher des produits
+- **Cache local** : les produits sont indexes periodiquement dans une table PostgreSQL `products_cache` pour eviter de surcharger l'API Shopify
+- **Insertion** : le linker insere des liens CTA naturels ("Retrouvez ce produit sur notre boutique") dans le HTML
+
+### Table additionnelle
+
+```sql
+CREATE TABLE IF NOT EXISTS products_cache (
+    id SERIAL PRIMARY KEY,
+    niche_id INTEGER REFERENCES niches(id),
+    shopify_product_id VARCHAR(100) UNIQUE NOT NULL,
+    title VARCHAR(500),
+    handle VARCHAR(500),
+    tags JSONB DEFAULT '[]',
+    product_type VARCHAR(200),
+    price_min DECIMAL(10,2),
+    price_max DECIMAL(10,2),
+    image_url VARCHAR(1000),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_products_niche ON products_cache(niche_id);
+CREATE INDEX idx_products_title ON products_cache USING gin(to_tsvector('french', title));
+```
 
 ---
 
@@ -491,7 +581,9 @@ Exemple concret : un article "Leak de la prochaine extension Pokemon" peut lier 
 | Base | PostgreSQL | Persistence n8n + tables metier |
 | Reddit | API Reddit v2 (OAuth) via node HTTP | Posts et commentaires trending |
 | RSS | Node RSS Feed Reader (natif n8n) | Blogs Pokemon de reference |
-| Scraping | Node HTTP + Code Node (Cheerio) | Sites specialises |
+| Scraping | Scrapy (Python/Docker) + FastAPI HTTP | Sites specialises |
+| Cartes Pokemon | PokemonTCG API (api.pokemontcg.io/v2) | Images HD, prix, stats (EN) |
+| Cartes FR | TCGdex API (api.tcgdex.net/v2) | Noms FR, images, sets (open-source) |
 | IA Redaction | API Claude (Anthropic) / API OpenAI via node HTTP | Configurable par niche |
 | IA Images | DALL-E 3 API / Stability AI via node HTTP | Image hero generee |
 | Stock photos | Unsplash API + Pexels API via node HTTP | Photos complementaires |
