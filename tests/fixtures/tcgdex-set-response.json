@@ -1,0 +1,21 @@
+{
+  "id": "sv04",
+  "name": "Faille Paradoxe",
+  "logo": "https://assets.tcgdex.net/fr/sv/sv04/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv04/symbol",
+  "cardCount": { "total": 182, "official": 182 },
+  "cards": [
+    {
+      "id": "sv04-1",
+      "localId": "1",
+      "name": "Chenipan",
+      "image": "https://assets.tcgdex.net/fr/sv/sv04/001/high"
+    },
+    {
+      "id": "sv04-100",
+      "localId": "100",
+      "name": "Dracaufeu ex",
+      "image": "https://assets.tcgdex.net/fr/sv/sv04/100/high"
+    }
+  ]
+}

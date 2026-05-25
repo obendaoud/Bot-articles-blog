@@ -1,0 +1,37 @@
+{
+  "data": [
+    {
+      "id": "sv4-100",
+      "name": "Charizard ex",
+      "supertype": "Pokemon",
+      "subtypes": ["Stage 2", "ex"],
+      "hp": "330",
+      "types": ["Fire"],
+      "set": {
+        "id": "sv4",
+        "name": "Paradox Rift",
+        "series": "Scarlet & Violet"
+      },
+      "number": "100",
+      "rarity": "Double Rare",
+      "images": {
+        "small": "https://images.pokemontcg.io/sv4/100.png",
+        "large": "https://images.pokemontcg.io/sv4/100_hires.png"
+      },
+      "tcgplayer": {
+        "url": "https://prices.pokemontcg.io/tcgplayer/sv4-100",
+        "prices": {
+          "holofoil": { "low": 8.5, "mid": 12.0, "high": 18.0, "market": 11.5 }
+        }
+      },
+      "cardmarket": {
+        "url": "https://prices.pokemontcg.io/cardmarket/sv4-100",
+        "prices": {
+          "averageSellPrice": 10.25,
+          "lowPrice": 7.5,
+          "trendPrice": 11.0
+        }
+      }
+    }
+  ]
+}
