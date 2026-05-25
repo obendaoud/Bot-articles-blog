@@ -6,7 +6,10 @@
       "name": "Cron Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 400],
+      "position": [
+        0,
+        400
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -14,7 +17,11 @@
               "triggerAtHour": 9,
               "triggerAtMinute": 0,
               "field": "weeks",
-              "triggerAtDay": [1, 3, 5]
+              "triggerAtDay": [
+                1,
+                3,
+                5
+              ]
             }
           ]
         },
@@ -28,7 +35,10 @@
       "name": "Reddit - PokemonTCG",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [300, 0],
+      "position": [
+        300,
+        0
+      ],
       "parameters": {
         "method": "GET",
         "url": "https://oauth.reddit.com/r/PokemonTCG/hot",
@@ -37,14 +47,23 @@
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
-            { "name": "t", "value": "day" },
-            { "name": "limit", "value": "25" }
+            {
+              "name": "t",
+              "value": "day"
+            },
+            {
+              "name": "limit",
+              "value": "25"
+            }
           ]
         },
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "User-Agent", "value": "n8n-seo-bot/1.0" }
+            {
+              "name": "User-Agent",
+              "value": "n8n-seo-bot/1.0"
+            }
           ]
         },
         "options": {}
@@ -61,7 +80,10 @@
       "name": "Reddit - PokeInvesting",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [300, 160],
+      "position": [
+        300,
+        160
+      ],
       "parameters": {
         "method": "GET",
         "url": "https://oauth.reddit.com/r/PokeInvesting/hot",
@@ -70,14 +92,23 @@
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
-            { "name": "t", "value": "day" },
-            { "name": "limit", "value": "25" }
+            {
+              "name": "t",
+              "value": "day"
+            },
+            {
+              "name": "limit",
+              "value": "25"
+            }
           ]
         },
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "User-Agent", "value": "n8n-seo-bot/1.0" }
+            {
+              "name": "User-Agent",
+              "value": "n8n-seo-bot/1.0"
+            }
           ]
         },
         "options": {}
@@ -94,7 +125,10 @@
       "name": "Reddit - Collectors",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [300, 320],
+      "position": [
+        300,
+        320
+      ],
       "parameters": {
         "method": "GET",
         "url": "https://oauth.reddit.com/r/pokemoncardcollectors/hot",
@@ -103,14 +137,23 @@
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
-            { "name": "t", "value": "day" },
-            { "name": "limit", "value": "25" }
+            {
+              "name": "t",
+              "value": "day"
+            },
+            {
+              "name": "limit",
+              "value": "25"
+            }
           ]
         },
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "User-Agent", "value": "n8n-seo-bot/1.0" }
+            {
+              "name": "User-Agent",
+              "value": "n8n-seo-bot/1.0"
+            }
           ]
         },
         "options": {}
@@ -127,7 +170,10 @@
       "name": "RSS - PokeBeach",
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1,
-      "position": [300, 480],
+      "position": [
+        300,
+        480
+      ],
       "parameters": {
         "url": "https://www.pokebeach.com/feed",
         "options": {}
@@ -138,7 +184,10 @@
       "name": "Scrapy - Pokemon.com",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [300, 640],
+      "position": [
+        300,
+        640
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://scrapy:8000/scrape",
@@ -153,7 +202,10 @@
       "name": "Scrapy - PokeBeach",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [300, 800],
+      "position": [
+        300,
+        800
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://scrapy:8000/scrape",
@@ -168,7 +220,10 @@
       "name": "Merge & Normalize",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [600, 400],
+      "position": [
+        600,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const allItems = [];\n\nfor (const branch of $input.all()) {\n  const data = branch.json;\n  if (data.data?.children) {\n    for (const child of data.data.children) {\n      const post = child.data;\n      allItems.push({\n        title: post.title,\n        content: post.selftext || '',\n        url: `https://reddit.com${post.permalink}`,\n        source: `reddit:${post.subreddit}`,\n        score: post.score,\n        isLeak: /leak|rumor|revealed|spoiler/i.test(post.title + (post.link_flair_text || '')),\n        images: [],\n        publishedAt: new Date(post.created_utc * 1000).toISOString(),\n      });\n    }\n  }\n  if (data.title && data.link) {\n    allItems.push({\n      title: data.title,\n      content: data.contentSnippet || data.content || '',\n      url: data.link,\n      source: 'rss:PokeBeach',\n      score: 0,\n      isLeak: false,\n      images: [],\n      publishedAt: data.isoDate || new Date().toISOString(),\n    });\n  }\n  if (data.items) {\n    for (const item of data.items) {\n      allItems.push({\n        title: item.title || '',\n        content: item.content || '',\n        url: item.url || '',\n        source: item.source || 'scrapy',\n        score: item.score || 0,\n        isLeak: item.isLeak || false,\n        images: item.images || [],\n        publishedAt: new Date().toISOString(),\n      });\n    }\n  }\n}\n\nconst seen = new Map();\nfor (const item of allItems) {\n  if (!seen.has(item.url) || item.score > seen.get(item.url).score) {\n    seen.set(item.url, item);\n  }\n}\nconst deduped = Array.from(seen.values())\n  .sort((a, b) => {\n    if (a.isLeak && !b.isLeak) return -1;\n    if (!a.isLeak && b.isLeak) return 1;\n    return b.score - a.score;\n  });\nreturn [{ json: { items: deduped, sourceCount: new Set(deduped.map(i => i.source)).size } }];"
@@ -179,7 +234,10 @@
       "name": "Content Scorer",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [900, 400],
+      "position": [
+        900,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const items = $input.first().json.items;\nconst keywords = ['carte Pokemon', 'Pokemon TCG', 'booster Pokemon', 'carte rare', 'extension Pokemon', 'leak Pokemon'];\nconst scored = items.map(item => {\n  let seoScore = 0;\n  const titleLower = item.title.toLowerCase();\n  const contentLower = (item.content || '').toLowerCase();\n  for (const kw of keywords) {\n    if (titleLower.includes(kw.toLowerCase())) seoScore += 30;\n    if (contentLower.includes(kw.toLowerCase())) seoScore += 10;\n  }\n  if (item.isLeak) seoScore += 50;\n  seoScore += Math.min(item.score / 10, 20);\n  return { ...item, seoScore };\n});\nconst topItems = scored.sort((a, b) => b.seoScore - a.seoScore).slice(0, 8);\nreturn [{ json: { topItems, isLeakArticle: topItems.some(i => i.isLeak) } }];"
@@ -190,7 +248,10 @@
       "name": "Build Brief Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1200, 400],
+      "position": [
+        1200,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const { topItems, isLeakArticle } = $input.first().json;\nconst type = isLeakArticle ? 'analyse de leak' : 'article informatif';\nconst sources = topItems.map(i => `- ${i.title} (${i.source})`).join('\\n');\nconst prompt = `Tu es un expert en SEO et en cartes Pokemon TCG. A partir des sources suivantes, genere un brief d'article de type \"${type}\" en JSON avec les cles: titre (SEO optimise, francais), meta_description (max 160 chars), mots_cles_principaux (array), angle_editorial, plan (array de sections H2), sources_a_citer (array).\\n\\nSources:\\n${sources}\\n\\nReponds uniquement en JSON valide.`;\nreturn [{ json: { briefPrompt: prompt } }];"
@@ -201,7 +262,10 @@
       "name": "Claude - Generate Brief",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1500, 400],
+      "position": [
+        1500,
+        400
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.anthropic.com/v1/messages",
@@ -210,8 +274,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "anthropic-version", "value": "2023-06-01" },
-            { "name": "content-type", "value": "application/json" }
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -231,7 +301,10 @@
       "name": "Parse Brief",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1800, 400],
+      "position": [
+        1800,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const text = $input.first().json.content[0].text;\nconst jsonMatch = text.match(/\\{[\\s\\S]*\\}/);\nif (!jsonMatch) throw new Error('No JSON in brief response');\nreturn [{ json: { brief: JSON.parse(jsonMatch[0]) } }];"
@@ -242,7 +315,10 @@
       "name": "Build Write Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2100, 400],
+      "position": [
+        2100,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const brief = $input.first().json.brief;\nconst persona = \"Tu es un redacteur specialise dans les cartes Pokemon TCG. Tu suis le marche de pres, tu connais les extensions, les cotes, et tu parles comme un vrai fan qui partage ses connaissances.\";\nconst prompt = `${persona}\\n\\nEcris un article de blog en francais entre 1200 et 1800 mots.\\n\\nTitre: ${brief.titre}\\nAngle: ${brief.angle_editorial}\\n\\nPlan:\\n${brief.plan.map((s, i) => (i + 1) + '. ' + s).join('\\n')}\\n\\nMots-cles: ${brief.mots_cles_principaux.join(', ')}\\n\\nSources: ${brief.sources_a_citer.join(', ')}\\n\\nContraintes:\\n- Format HTML (H2, H3, p, ul)\\n- Pas de H1\\n- Ton naturel et engage\\n- Insere [IMAGE:nom] pour les emplacements d'image\\n- Meta description en premiere ligne prefixee META:\\n- Termine par un appel a l'action vers la boutique UPC France`;\nreturn [{ json: { writePrompt: prompt } }];"
@@ -253,7 +329,10 @@
       "name": "Claude - Write Article",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2400, 400],
+      "position": [
+        2400,
+        400
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.anthropic.com/v1/messages",
@@ -262,8 +341,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "anthropic-version", "value": "2023-06-01" },
-            { "name": "content-type", "value": "application/json" }
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -283,7 +368,10 @@
       "name": "Validate Article",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2700, 400],
+      "position": [
+        2700,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const text = $input.first().json.content[0].text;\nlet metaDescription = '';\nlet bodyHtml = text;\nconst metaMatch = text.match(/^META:\\s*(.+?)$/m);\nif (metaMatch) {\n  metaDescription = metaMatch[1].trim().slice(0, 160);\n  bodyHtml = text.replace(metaMatch[0], '').trim();\n}\nconst wordCount = bodyHtml.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().split(' ').length;\nif (wordCount < 800) throw new Error('Article too short: ' + wordCount + ' words');\nconst brief = $('Parse Brief').first().json.brief;\nconst slug = brief.titre.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');\nreturn [{ json: { title: brief.titre, slug, body_html: bodyHtml, meta_description: metaDescription, tags: brief.mots_cles_principaux, wordCount, brief } }];"
@@ -294,7 +382,10 @@
       "name": "Extract Card Images",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [3000, 400],
+      "position": [
+        3000,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const collectorOutput = $('Merge & Normalize').first().json;\nconst article = $('Validate Article').first().json;\nconst cardImages = collectorOutput.items\n  .flatMap(item => (item.images || []).map(url => ({\n    url, alt: article.title + ' - carte', credit: 'Source: ' + item.source, position: 'body', type: 'card',\n  })))\n  .slice(0, 4);\nreturn [{ json: { cardImages } }];"
@@ -305,7 +396,10 @@
       "name": "Unsplash - Fallback Images",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [3300, 560],
+      "position": [
+        3300,
+        560
+      ],
       "parameters": {
         "method": "GET",
         "url": "https://api.unsplash.com/search/photos",
@@ -314,9 +408,18 @@
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
-            { "name": "query", "value": "pokemon trading card" },
-            { "name": "per_page", "value": "5" },
-            { "name": "orientation", "value": "landscape" }
+            {
+              "name": "query",
+              "value": "pokemon trading card"
+            },
+            {
+              "name": "per_page",
+              "value": "5"
+            },
+            {
+              "name": "orientation",
+              "value": "landscape"
+            }
           ]
         },
         "options": {}
@@ -333,7 +436,10 @@
       "name": "Merge Images",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [3600, 400],
+      "position": [
+        3600,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const cardImages = $('Extract Card Images').first().json.cardImages || [];\nconst unsplashResults = $input.first().json.results || [];\nconst article = $('Validate Article').first().json;\nconst stockImages = unsplashResults.slice(0, 3).map((img, i) => ({\n  url: img.urls.regular, alt: article.title + ' - illustration ' + (i + 1), credit: 'Photo by ' + img.user.name + ' on Unsplash', position: i === 0 && cardImages.length === 0 ? 'hero' : 'body', type: 'stock',\n}));\nconst allImages = [...cardImages, ...stockImages].slice(0, 5);\nlet bodyHtml = article.body_html;\nconst heroImg = allImages[0];\nif (heroImg) {\n  const heroTag = '<img src=\"' + heroImg.url + '\" alt=\"' + heroImg.alt + '\" loading=\"lazy\"/><small>' + heroImg.credit + '</small>';\n  const h2Pos = bodyHtml.indexOf('</h2>');\n  if (h2Pos > -1) bodyHtml = bodyHtml.slice(0, h2Pos + 5) + '\\n' + heroTag + bodyHtml.slice(h2Pos + 5);\n}\nlet imgIdx = 1;\nbodyHtml = bodyHtml.replace(/\\[IMAGE:[^\\]]+\\]/g, () => {\n  if (imgIdx < allImages.length) {\n    const img = allImages[imgIdx++];\n    return '<figure><img src=\"' + img.url + '\" alt=\"' + img.alt + '\" loading=\"lazy\"/><figcaption>' + img.credit + '</figcaption></figure>';\n  }\n  return '';\n});\nreturn [{ json: { ...article, body_html: bodyHtml, images: allImages } }];"
@@ -344,7 +450,10 @@
       "name": "Internal Links",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [3900, 400],
+      "position": [
+        4050,
+        400
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const article = $input.first().json;\nconst collections = [\n  { url: '/collections/pokemon', keywords: ['cartes Pokemon', 'Pokemon TCG', 'collection Pokemon'] },\n  { url: '/collections/cartes-gradees', keywords: ['carte gradee', 'PSA', 'CGC', 'grade'] },\n  { url: '/collections/cartes-a-l-unite', keywords: [\"carte a l'unite\", 'single', 'carte rare'] },\n];\nlet html = article.body_html;\nlet linksInserted = 0;\nfor (const col of collections) {\n  if (linksInserted >= 3) break;\n  for (const kw of col.keywords) {\n    const escaped = kw.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n    const regex = new RegExp('(?<!<a[^>]*>)\\\\b(' + escaped + ')\\\\b(?![^<]*</a>)', 'i');\n    const newHtml = html.replace(regex, '<a href=\"' + col.url + '\">$1</a>');\n    if (newHtml !== html) { html = newHtml; linksInserted++; break; }\n  }\n}\nreturn [{ json: { ...article, body_html: html, internal_links_count: linksInserted } }];"
@@ -355,7 +464,10 @@
       "name": "Slack - Review Notification",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [4200, 400],
+      "position": [
+        4350,
+        400
+      ],
       "parameters": {
         "method": "POST",
         "url": "={{ $env.SLACK_WEBHOOK_URL }}",
@@ -370,7 +482,10 @@
       "name": "Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [4500, 400],
+      "position": [
+        4650,
+        400
+      ],
       "parameters": {
         "resume": "webhook",
         "options": {}
@@ -382,7 +497,10 @@
       "name": "Check Approval",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [4800, 400],
+      "position": [
+        4950,
+        400
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -411,7 +529,10 @@
       "name": "Shopify - Create Article",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [5100, 300],
+      "position": [
+        5250,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://{{ $env.SHOPIFY_STORE }}.myshopify.com/admin/api/2024-01/blogs/{{ $env.SHOPIFY_BLOG_ID }}/articles.json",
@@ -420,7 +541,10 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -440,7 +564,10 @@
       "name": "Log Publication",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [5400, 300],
+      "position": [
+        5550,
+        300
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const shopifyResponse = $input.first().json;\nconst article = $('Validate Article').first().json;\nreturn [{ json: { status: 'published', shopify_article_id: shopifyResponse.article?.id || 'unknown', published_url: 'https://upcfrance.shop/blogs/actualites/' + article.slug, published_at: new Date().toISOString(), title: article.title } }];"
@@ -451,7 +578,10 @@
       "name": "Slack - Publication Confirm",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [5700, 300],
+      "position": [
+        5850,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "={{ $env.SLACK_WEBHOOK_URL }}",
@@ -460,166 +590,320 @@
         "jsonBody": "={\n  \"blocks\": [\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \":white_check_mark: *Article publie !*\\n\\n*{{ $json.title }}*\\n:link: {{ $json.published_url }}\\n:id: Shopify ID: {{ $json.shopify_article_id }}\\n:clock1: {{ $json.published_at }}\"\n      }\n    }\n  ]\n}",
         "options": {}
       }
+    },
+    {
+      "id": "a1b2c3d4-0001-4e5f-8a9b-000000000026",
+      "name": "Postgres - Fetch Articles Index",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3750,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, url, title, keywords FROM links_index WHERE niche_id = (SELECT id FROM niches WHERE name = 'pokemon-tcg') ORDER BY id DESC LIMIT 50",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0001-4e5f-8a9b-000000000027",
+      "name": "Postgres - Update Links Index",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        5700,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO links_index (niche_id, url, title, keywords) VALUES ((SELECT id FROM niches WHERE name = 'pokemon-tcg'), '{{ $json.published_url }}', '{{ $json.title }}', '{{ JSON.stringify($json.tags || []) }}')",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL"
+        }
+      }
     }
   ],
   "connections": {
     "Cron Trigger": {
       "main": [
         [
-          { "node": "Reddit - PokemonTCG", "type": "main", "index": 0 },
-          { "node": "Reddit - PokeInvesting", "type": "main", "index": 0 },
-          { "node": "Reddit - Collectors", "type": "main", "index": 0 },
-          { "node": "RSS - PokeBeach", "type": "main", "index": 0 },
-          { "node": "Scrapy - Pokemon.com", "type": "main", "index": 0 },
-          { "node": "Scrapy - PokeBeach", "type": "main", "index": 0 }
+          {
+            "node": "Reddit - PokemonTCG",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reddit - PokeInvesting",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reddit - Collectors",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS - PokeBeach",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrapy - Pokemon.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrapy - PokeBeach",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Reddit - PokemonTCG": {
       "main": [
         [
-          { "node": "Merge & Normalize", "type": "main", "index": 0 }
+          {
+            "node": "Merge & Normalize",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Reddit - PokeInvesting": {
       "main": [
         [
-          { "node": "Merge & Normalize", "type": "main", "index": 0 }
+          {
+            "node": "Merge & Normalize",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Reddit - Collectors": {
       "main": [
         [
-          { "node": "Merge & Normalize", "type": "main", "index": 0 }
+          {
+            "node": "Merge & Normalize",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "RSS - PokeBeach": {
       "main": [
         [
-          { "node": "Merge & Normalize", "type": "main", "index": 0 }
+          {
+            "node": "Merge & Normalize",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Scrapy - Pokemon.com": {
       "main": [
         [
-          { "node": "Merge & Normalize", "type": "main", "index": 0 }
+          {
+            "node": "Merge & Normalize",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Scrapy - PokeBeach": {
       "main": [
         [
-          { "node": "Merge & Normalize", "type": "main", "index": 0 }
+          {
+            "node": "Merge & Normalize",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Merge & Normalize": {
       "main": [
         [
-          { "node": "Content Scorer", "type": "main", "index": 0 }
+          {
+            "node": "Content Scorer",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Content Scorer": {
       "main": [
         [
-          { "node": "Build Brief Prompt", "type": "main", "index": 0 }
+          {
+            "node": "Build Brief Prompt",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Build Brief Prompt": {
       "main": [
         [
-          { "node": "Claude - Generate Brief", "type": "main", "index": 0 }
+          {
+            "node": "Claude - Generate Brief",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Claude - Generate Brief": {
       "main": [
         [
-          { "node": "Parse Brief", "type": "main", "index": 0 }
+          {
+            "node": "Parse Brief",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Parse Brief": {
       "main": [
         [
-          { "node": "Build Write Prompt", "type": "main", "index": 0 }
+          {
+            "node": "Build Write Prompt",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Build Write Prompt": {
       "main": [
         [
-          { "node": "Claude - Write Article", "type": "main", "index": 0 }
+          {
+            "node": "Claude - Write Article",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Claude - Write Article": {
       "main": [
         [
-          { "node": "Validate Article", "type": "main", "index": 0 }
+          {
+            "node": "Validate Article",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Validate Article": {
       "main": [
         [
-          { "node": "Extract Card Images", "type": "main", "index": 0 }
+          {
+            "node": "Extract Card Images",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Extract Card Images": {
       "main": [
         [
-          { "node": "Unsplash - Fallback Images", "type": "main", "index": 0 },
-          { "node": "Merge Images", "type": "main", "index": 0 }
+          {
+            "node": "Unsplash - Fallback Images",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Images",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Unsplash - Fallback Images": {
       "main": [
         [
-          { "node": "Merge Images", "type": "main", "index": 0 }
+          {
+            "node": "Merge Images",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Merge Images": {
       "main": [
         [
-          { "node": "Internal Links", "type": "main", "index": 0 }
+          {
+            "node": "Postgres - Fetch Articles Index",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Internal Links": {
       "main": [
         [
-          { "node": "Slack - Review Notification", "type": "main", "index": 0 }
+          {
+            "node": "Slack - Review Notification",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Slack - Review Notification": {
       "main": [
         [
-          { "node": "Wait for Approval", "type": "main", "index": 0 }
+          {
+            "node": "Wait for Approval",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Wait for Approval": {
       "main": [
         [
-          { "node": "Check Approval", "type": "main", "index": 0 }
+          {
+            "node": "Check Approval",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Check Approval": {
       "main": [
         [
-          { "node": "Shopify - Create Article", "type": "main", "index": 0 }
+          {
+            "node": "Shopify - Create Article",
+            "type": "main",
+            "index": 0
+          }
         ],
         []
       ]
@@ -627,14 +911,44 @@
     "Shopify - Create Article": {
       "main": [
         [
-          { "node": "Log Publication", "type": "main", "index": 0 }
+          {
+            "node": "Log Publication",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Log Publication": {
       "main": [
         [
-          { "node": "Slack - Publication Confirm", "type": "main", "index": 0 }
+          {
+            "node": "Postgres - Update Links Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres - Fetch Articles Index": {
+      "main": [
+        [
+          {
+            "node": "Internal Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres - Update Links Index": {
+      "main": [
+        [
+          {
+            "node": "Slack - Publication Confirm",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     }
