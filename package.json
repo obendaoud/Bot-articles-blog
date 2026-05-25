@@ -1,0 +1,33 @@
+{
+  "name": "bot-articles-blog",
+  "version": "1.0.0",
+  "description": "Workflow automatise de generation d'articles de blog pour ameliorer le SEO de sites e-commerce. Orchestre par **n8n**, il collecte du contenu depuis 5+ sources, redige des articles au ton naturel via IA, ajoute des illustrations et publie sur Shopify.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/obendaoud/Bot-articles-blog.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/obendaoud/Bot-articles-blog/issues"
+  },
+  "homepage": "https://github.com/obendaoud/Bot-articles-blog#readme",
+  "devDependencies": {
+    "vitest": "^4.1.7"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "node-fetch": "^3.3.2",
+    "yaml": "^2.9.0"
+  }
+}
