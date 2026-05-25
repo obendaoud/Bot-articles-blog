@@ -6,7 +6,7 @@
 
 **Architecture:** Self-hosted n8n (Docker) orchestrates a linear pipeline: Collector → Analyzer → Writer → Illustrator → Internal Linker → Reviewer → Publisher. Each step is a n8n node or sub-workflow. Code-heavy logic lives in Code nodes whose scripts are versioned in `scripts/`. PostgreSQL stores article index and metadata.
 
-**Tech Stack:** n8n, Docker Compose, PostgreSQL, Node.js (Code nodes), Claude/OpenAI APIs, Reddit API, Shopify Admin API, Unsplash/Pexels APIs, Slack webhooks.
+**Tech Stack:** n8n, Docker Compose, PostgreSQL, Node.js (Code nodes), Scrapy/Python (site scraping), Claude/OpenAI APIs, Reddit API, Shopify Admin API, Unsplash/Pexels APIs, Slack webhooks.
 
 ---
 
@@ -53,6 +53,14 @@
 │   ├── mvp-pokemon-pipeline.json      # CREATE - Main n8n workflow export
 │   ├── error-handler.json             # CREATE - Error notification workflow
 │   └── retro-linker.json             # CREATE - Retro-linking workflow (Phase 2)
+├── scrapy-service/
+│   ├── Dockerfile                      # CREATE - Python + Scrapy + FastAPI
+│   ├── requirements.txt                # CREATE - scrapy, fastapi, uvicorn
+│   ├── app.py                          # CREATE - HTTP API wrapper for Scrapy
+│   └── spiders/
+│       ├── pokemon_news.py             # CREATE - Pokemon.com news spider
+│       ├── pokebeach.py                # CREATE - PokeBeach articles spider
+│       └── onepiece_tcg.py             # CREATE - One Piece TCG sites spider
 ├── package.json                        # CREATE - For test deps + script runner
 └── docs/
 ```
@@ -1320,35 +1328,23 @@ For each subreddit (PokemonTCG, pokemoncardcollectors, PokeInvesting):
 - Node: **RSS Feed Read**
 - URL: `https://www.pokebeach.com/feed`
 
-- [ ] **Step 6: Add HTTP Request node — Site scraper (Pokemon.com news)**
+- [ ] **Step 6: Add HTTP Request nodes — Scrapy spiders (Pokemon.com + PokeBeach)**
 
+The Scrapy service runs as a Docker container (`scrapy-service:8000`) on the same Docker network as n8n.
+
+Spider 1 — Pokemon.com news:
 - Node: **HTTP Request**
-- Method: GET
-- URL: `https://www.pokemon.com/fr/nouvelles-pokemon`
-- Response Format: Text
+- Method: POST
+- URL: `http://scrapy:8000/scrape`
+- Body: `{ "spider": "pokemon_news" }`
 
-Then a **Code** node to parse with Cheerio-style extraction:
+Spider 2 — PokeBeach articles:
+- Node: **HTTP Request**
+- Method: POST
+- URL: `http://scrapy:8000/scrape`
+- Body: `{ "spider": "pokebeach" }`
 
-```js
-const html = $input.first().json.data;
-// Extract news items from the page
-const titleRegex = /<a[^>]*class="[^"]*news[^"]*"[^>]*href="([^"]*)"[^>]*>[\s\S]*?<h3[^>]*>(.*?)<\/h3>/gi;
-const items = [];
-let match;
-while ((match = titleRegex.exec(html)) !== null && items.length < 5) {
-  items.push({
-    title: match[2].replace(/<[^>]*>/g, '').trim(),
-    content: '',
-    url: match[1].startsWith('http') ? match[1] : `https://www.pokemon.com${match[1]}`,
-    source: 'site:Pokemon.com',
-    score: 0,
-    isLeak: false,
-    images: [],
-    publishedAt: new Date().toISOString(),
-  });
-}
-return items.map(item => ({ json: item }));
-```
+Both return `{ "items": [...], "count": N }`. Each item has `title`, `url`, `content`, `source`, `images`, `isLeak`, `score`.
 
 - [ ] **Step 7: Add Code node — Merge & Normalize (all 5+ sources)**
 

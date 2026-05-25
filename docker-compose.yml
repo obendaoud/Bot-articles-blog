@@ -51,6 +51,17 @@ services:
     networks:
       - n8n-net
 
+  scrapy:
+    build: ./scrapy-service
+    container_name: scrapy-service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - n8n-net
+
 volumes:
   n8n_data:
   postgres_data:
