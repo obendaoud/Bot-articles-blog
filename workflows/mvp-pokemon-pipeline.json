@@ -41,7 +41,8 @@
       ],
       "parameters": {
         "url": "https://www.reddit.com/r/PokemonTCG/.rss?limit=25"
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000003",
@@ -54,7 +55,8 @@
       ],
       "parameters": {
         "url": "https://www.reddit.com/r/PokeInvesting/.rss?limit=25"
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000004",
@@ -67,7 +69,8 @@
       ],
       "parameters": {
         "url": "https://www.reddit.com/r/pokemoncardcollectors/.rss?limit=25"
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000005",
@@ -81,7 +84,8 @@
       "parameters": {
         "url": "https://www.pokebeach.com/feed",
         "options": {}
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000006",
@@ -99,7 +103,8 @@
         "specifyBody": "json",
         "jsonBody": "={\"spider\": \"pokemon_news\"}",
         "options": {}
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000007",
@@ -117,7 +122,8 @@
         "specifyBody": "json",
         "jsonBody": "={\"spider\": \"pokebeach\"}",
         "options": {}
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000008",
@@ -189,7 +195,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: \"mistralai/mistral-nemotron\", messages: [{ role: \"user\", content: $json.briefPrompt }], max_tokens: 2048, temperature: 0.15, top_p: 1.0, frequency_penalty: 0, presence_penalty: 0, stream: false }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: \"meta/llama-3.3-70b-instruct\", messages: [{ role: \"user\", content: $json.briefPrompt }], max_tokens: 2048, temperature: 0.15, top_p: 1.0, frequency_penalty: 0, presence_penalty: 0, stream: false }) }}",
         "options": {
           "timeout": 120000
         }
@@ -223,7 +229,7 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const brief = $input.first().json.brief;\nconst persona = \"Tu es un redacteur specialise dans les cartes Pokemon TCG. Tu suis le marche de pres, tu connais les extensions, les cotes, et tu parles comme un vrai fan qui partage ses connaissances.\";\nconst prompt = `${persona}\\n\\nEcris un article de blog en francais entre 1200 et 1800 mots.\\n\\nTitre: ${brief.titre}\\nAngle: ${brief.angle_editorial}\\n\\nPlan:\\n${brief.plan.map((s, i) => (i + 1) + '. ' + s).join('\\n')}\\n\\nMots-cles: ${brief.mots_cles_principaux.join(', ')}\\n\\nSources: ${brief.sources_a_citer.join(', ')}\\n\\nContraintes:\\n- Format HTML (H2, H3, p, ul)\\n- Pas de H1\\n- Ton naturel et engage\\n- Insere [IMAGE:nom] pour les emplacements d'image\\n- Meta description en premiere ligne prefixee META:\\n- Termine par un appel a l'action vers la boutique UPC France`;\nreturn [{ json: { writePrompt: prompt } }];"
+        "jsCode": "const brief = $input.first().json.brief;\nconst persona = \"Tu es un redacteur specialise dans les cartes Pokemon TCG. Tu suis le marche de pres, tu connais les extensions, les cotes, et tu parles comme un vrai fan qui partage ses connaissances.\";\nconst prompt = `${persona}\\n\\nEcris un article de blog en francais IMPERATIVEMENT entre 1400 et 1800 mots. Un article de moins de 1200 mots sera REJETE par le controle qualite. Developpe chaque section en profondeur: plusieurs paragraphes detailles, exemples concrets, explications completes.\\n\\nTitre: ${brief.titre}\\nAngle: ${brief.angle_editorial}\\n\\nPlan:\\n${brief.plan.map((s, i) => (i + 1) + '. ' + s).join('\\n')}\\n\\nMots-cles: ${brief.mots_cles_principaux.join(', ')}\\n\\nSources: ${brief.sources_a_citer.join(', ')}\\n\\nContraintes:\\n- Format HTML (H2, H3, p, ul)\\n- Chaque section H2 doit faire au moins 250 mots (minimum 3 paragraphes detailles)\\n- Pas de H1\\n- Ton naturel et engage\\n- Insere [IMAGE:nom] pour les emplacements d'image\\n- Meta description en premiere ligne prefixee META:\\n- Termine par un appel a l'action vers la boutique UPC France`;\nreturn [{ json: { writePrompt: prompt } }];"
       }
     },
     {
@@ -254,7 +260,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: \"mistralai/mistral-nemotron\", messages: [{ role: \"user\", content: $json.writePrompt }], max_tokens: 4096, temperature: 0.15, top_p: 1.0, frequency_penalty: 0, presence_penalty: 0, stream: false }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: \"meta/llama-3.3-70b-instruct\", messages: [{ role: \"user\", content: $json.writePrompt }], max_tokens: 4096, temperature: 0.15, top_p: 1.0, frequency_penalty: 0, presence_penalty: 0, stream: false }) }}",
         "options": {
           "timeout": 120000
         }
@@ -326,7 +332,8 @@
           ]
         },
         "options": {}
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000018",
@@ -353,7 +360,7 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const article = $input.first().json;\nconst collections = [\n  { url: '/collections/pokemon', keywords: ['cartes Pokemon', 'Pokemon TCG', 'collection Pokemon'] },\n  { url: '/collections/cartes-gradees', keywords: ['carte gradee', 'PSA', 'CGC', 'grade'] },\n  { url: '/collections/cartes-a-l-unite', keywords: [\"carte a l'unite\", 'single', 'carte rare'] },\n];\nlet html = article.body_html;\nlet linksInserted = 0;\nfor (const col of collections) {\n  if (linksInserted >= 3) break;\n  for (const kw of col.keywords) {\n    const escaped = kw.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n    const regex = new RegExp('(?<!<a[^>]*>)\\\\b(' + escaped + ')\\\\b(?![^<]*</a>)', 'i');\n    const newHtml = html.replace(regex, '<a href=\"' + col.url + '\">$1</a>');\n    if (newHtml !== html) { html = newHtml; linksInserted++; break; }\n  }\n}\nreturn [{ json: { ...article, body_html: html, internal_links_count: linksInserted } }];"
+        "jsCode": "const article = $('Merge Images').first().json;\nconst collections = [\n  { url: '/collections/pokemon', keywords: ['cartes Pokemon', 'Pokemon TCG', 'collection Pokemon'] },\n  { url: '/collections/cartes-gradees', keywords: ['carte gradee', 'PSA', 'CGC', 'grade'] },\n  { url: '/collections/cartes-a-l-unite', keywords: [\"carte a l'unite\", 'single', 'carte rare'] },\n];\nlet html = article.body_html;\nlet linksInserted = 0;\nfor (const col of collections) {\n  if (linksInserted >= 3) break;\n  for (const kw of col.keywords) {\n    const escaped = kw.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n    const regex = new RegExp('(?<!<a[^>]*>)\\\\b(' + escaped + ')\\\\b(?![^<]*</a>)', 'i');\n    const newHtml = html.replace(regex, '<a href=\"' + col.url + '\">$1</a>');\n    if (newHtml !== html) { html = newHtml; linksInserted++; break; }\n  }\n}\nreturn [{ json: { ...article, body_html: html, internal_links_count: linksInserted } }];"
       }
     },
     {
@@ -372,7 +379,8 @@
         "specifyBody": "json",
         "jsonBody": "={\n  \"blocks\": [\n    {\n      \"type\": \"header\",\n      \"text\": {\n        \"type\": \"plain_text\",\n        \"text\": \"Nouvel article a valider\"\n      }\n    },\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"*{{ $json.title }}*\\n{{ $json.meta_description }}\\n\\n:page_facing_up: {{ $json.wordCount }} mots | :link: {{ $json.internal_links_count }} liens internes | :frame_with_picture: {{ $json.images.length }} images\"\n      }\n    },\n    {\n      \"type\": \"actions\",\n      \"elements\": [\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"Approuver\" },\n          \"style\": \"primary\",\n          \"action_id\": \"approve\",\n          \"url\": \"{{ $execution.resumeUrl }}?action=approve\"\n        },\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"Rejeter\" },\n          \"style\": \"danger\",\n          \"action_id\": \"reject\",\n          \"url\": \"{{ $execution.resumeUrl }}?action=reject\"\n        }\n      ]\n    }\n  ]\n}",
         "options": {}
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000021",
@@ -479,7 +487,8 @@
         "specifyBody": "json",
         "jsonBody": "={\n  \"blocks\": [\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \":white_check_mark: *Article publie !*\\n\\n*{{ $json.title }}*\\n:link: {{ $json.published_url }}\\n:id: Shopify ID: {{ $json.shopify_article_id }}\\n:clock1: {{ $json.published_at }}\"\n      }\n    }\n  ]\n}",
         "options": {}
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000026",
