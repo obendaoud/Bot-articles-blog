@@ -183,7 +183,7 @@
             },
             {
               "name": "Authorization",
-              "value": "Bearer {{ $env.NVIDIA_API_KEY }}"
+              "value": "=Bearer {{ $env.NVIDIA_API_KEY }}"
             }
           ]
         },
@@ -243,7 +243,7 @@
             },
             {
               "name": "Authorization",
-              "value": "Bearer {{ $env.NVIDIA_API_KEY }}"
+              "value": "=Bearer {{ $env.NVIDIA_API_KEY }}"
             }
           ]
         },
@@ -503,8 +503,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO links_index (niche_id, url, title, keywords) VALUES ((SELECT id FROM niches WHERE name = 'pokemon-tcg'), '{{ $json.published_url }}', '{{ $json.title }}', '{{ JSON.stringify($json.tags || []) }}')",
-        "options": {}
+        "query": "INSERT INTO links_index (niche_id, url, title, keywords) VALUES ((SELECT id FROM niches WHERE name = 'pokemon-tcg'), $1, $2, $3)",
+        "options": {
+          "queryReplacement": "={{ [$json.published_url, $json.title, JSON.stringify($json.tags || [])] }}"
+        }
       },
       "credentials": {
         "postgres": {
