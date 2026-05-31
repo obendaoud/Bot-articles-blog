@@ -184,6 +184,10 @@
             {
               "name": "content-type",
               "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
             }
           ]
         },
@@ -244,6 +248,10 @@
             {
               "name": "content-type",
               "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
             }
           ]
         },
@@ -308,6 +316,10 @@
             {
               "name": "orientation",
               "value": "landscape"
+            },
+            {
+              "name": "client_id",
+              "value": "={{ $env.UNSPLASH_ACCESS_KEY }}"
             }
           ]
         },
