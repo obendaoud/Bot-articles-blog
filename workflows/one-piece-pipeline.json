@@ -157,7 +157,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"mistralai/mistral-large-3-675b-instruct-2512\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.briefPrompt }}\"\n    }\n  ],\n  \"max_tokens\": 2048,\n  \"temperature\": 0.7,\n  \"top_p\": 0.9,\n  \"stream\": false\n}",
+        "jsonBody": "={{ JSON.stringify({ model: \"mistralai/mistral-large-3-675b-instruct-2512\", messages: [{ role: \"user\", content: $json.briefPrompt }], max_tokens: 2048, temperature: 0.7, top_p: 0.9, stream: false }) }}",
         "options": {}
       }
     },
@@ -217,7 +217,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"mistralai/mistral-large-3-675b-instruct-2512\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.writePrompt }}\"\n    }\n  ],\n  \"max_tokens\": 4096,\n  \"temperature\": 0.7,\n  \"top_p\": 0.9,\n  \"stream\": false\n}",
+        "jsonBody": "={{ JSON.stringify({ model: \"mistralai/mistral-large-3-675b-instruct-2512\", messages: [{ role: \"user\", content: $json.writePrompt }], max_tokens: 4096, temperature: 0.7, top_p: 0.9, stream: false }) }}",
         "options": {}
       }
     },
