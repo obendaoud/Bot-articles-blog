@@ -190,8 +190,13 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ model: \"mistralai/mistral-nemotron\", messages: [{ role: \"user\", content: $json.briefPrompt }], max_tokens: 2048, temperature: 0.15, top_p: 1.0, frequency_penalty: 0, presence_penalty: 0, stream: false }) }}",
-        "options": {}
-      }
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000012",
@@ -250,8 +255,13 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ model: \"mistralai/mistral-nemotron\", messages: [{ role: \"user\", content: $json.writePrompt }], max_tokens: 4096, temperature: 0.15, top_p: 1.0, frequency_penalty: 0, presence_penalty: 0, stream: false }) }}",
-        "options": {}
-      }
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     },
     {
       "id": "a1b2c3d4-0001-4e5f-8a9b-000000000015",
