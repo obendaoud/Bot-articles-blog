@@ -75,3 +75,51 @@ niche:
       - "/collections/cartes-gradees"
       - "/collections/cartes-a-l-unite"
     dedup_window_days: 30
+    indexnow:
+      enabled: true
+      key: "${INDEXNOW_API_KEY}"
+    structured_data:
+      enabled: true
+      types:
+        - "BlogPosting"
+        - "BreadcrumbList"
+        - "FAQPage"
+    sitemap:
+      enabled: true
+      output_path: "sitemap.xml"
+
+  budget:
+    max_daily_usd: 10
+    max_monthly_usd: 200
+    max_daily_articles: 5
+
+  quality_gates:
+    enabled: true
+    block_on_failure: true
+    banned_ai_phrases: true
+
+  topical_authority:
+    enabled: true
+    clusters:
+      pillar:
+        title: "Guide Complet Pokemon TCG"
+        keywords:
+          - "Pokemon TCG"
+          - "carte Pokemon"
+          - "jeu de cartes Pokemon"
+      silos:
+        - name: "Nouvelles Extensions"
+          keywords: ["nouvelle extension Pokemon", "set Pokemon", "spoiler Pokemon", "leak extension"]
+          target_count: 8
+        - name: "Investissement & Cotes"
+          keywords: ["carte Pokemon rare", "investissement Pokemon", "cote Pokemon", "prix carte Pokemon", "grading Pokemon"]
+          target_count: 6
+        - name: "Strategies & Meta"
+          keywords: ["deck Pokemon TCG", "strategie Pokemon", "meta Pokemon", "tournoi Pokemon"]
+          target_count: 6
+        - name: "Guides Debutant"
+          keywords: ["debuter Pokemon TCG", "regles Pokemon", "construire deck Pokemon"]
+          target_count: 4
+        - name: "Collection & Grading"
+          keywords: ["collection Pokemon", "carte gradee", "PSA Pokemon", "conservation carte"]
+          target_count: 5
