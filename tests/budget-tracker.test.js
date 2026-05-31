@@ -10,7 +10,7 @@ describe('Budget Tracker', () => {
 
   it('blocks when daily budget exceeded', () => {
     const tracker = createTracker({ maxDailyUsd: 0.01 });
-    tracker.recordUsage('claude-sonnet-4-6', 100000, 10000, 'article');
+    tracker.recordUsage('gpt-4o', 100000, 10000, 'article'); // modele payant pour depasser le budget
     const { allowed, reason } = tracker.canProceed();
     expect(allowed).toBe(false);
     expect(reason).toBe('daily_budget_exceeded');
@@ -18,8 +18,8 @@ describe('Budget Tracker', () => {
 
   it('blocks when daily article limit reached', () => {
     const tracker = createTracker({ maxDailyArticles: 2, maxDailyUsd: 1000 });
-    tracker.recordUsage('claude-sonnet-4-6', 100, 100, 'article');
-    tracker.recordUsage('claude-sonnet-4-6', 100, 100, 'article');
+    tracker.recordUsage('mistralai/mistral-large-3-675b-instruct-2512', 100, 100, 'article');
+    tracker.recordUsage('mistralai/mistral-large-3-675b-instruct-2512', 100, 100, 'article');
     const { allowed, reason } = tracker.canProceed();
     expect(allowed).toBe(false);
     expect(reason).toBe('daily_article_limit');
@@ -27,13 +27,17 @@ describe('Budget Tracker', () => {
 
   it('estimates costs correctly', () => {
     const tracker = createTracker();
-    const cost = tracker.estimateCost('claude-sonnet-4-6', 1_000_000, 1_000_000);
-    expect(cost).toBe(18.0);
+    // NVIDIA NIM = gratuit
+    const costFree = tracker.estimateCost('mistralai/mistral-large-3-675b-instruct-2512', 1_000_000, 1_000_000);
+    expect(costFree).toBe(0);
+    // GPT-4o = payant
+    const costPaid = tracker.estimateCost('gpt-4o', 1_000_000, 1_000_000);
+    expect(costPaid).toBe(12.5);
   });
 
   it('tracks usage history', () => {
     const tracker = createTracker();
-    tracker.recordUsage('claude-sonnet-4-6', 5000, 2000, 'article');
+    tracker.recordUsage('mistralai/mistral-large-3-675b-instruct-2512', 5000, 2000, 'article');
     const report = tracker.getReport();
     expect(report.history).toHaveLength(1);
     expect(report.totalCalls).toBe(1);
@@ -42,7 +46,7 @@ describe('Budget Tracker', () => {
 
   it('reports remaining budget', () => {
     const tracker = createTracker({ maxDailyUsd: 10 });
-    tracker.recordUsage('claude-sonnet-4-6', 500000, 100000);
+    tracker.recordUsage('gpt-4o', 500000, 100000); // modele payant pour tester le suivi
     const { budget } = tracker.canProceed();
     expect(budget.dailyRemaining).toBeLessThan(10);
     expect(budget.dailySpend).toBeGreaterThan(0);

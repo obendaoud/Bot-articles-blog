@@ -22,7 +22,6 @@ services:
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-change-this-encryption-key}
       - N8N_SECURE_COOKIE=false
       - GENERIC_TIMEZONE=Europe/Paris
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - NVIDIA_API_KEY=${NVIDIA_API_KEY:-}
       - UNSPLASH_ACCESS_KEY=${UNSPLASH_ACCESS_KEY:-}
       - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-}

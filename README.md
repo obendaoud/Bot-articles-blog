@@ -36,7 +36,7 @@ CRON → COLLECTOR (5+ sources)
 |-----------|-------------|
 | Orchestrateur | n8n (self-hosted, Docker) |
 | Base | PostgreSQL |
-| IA Redaction | Claude / OpenAI (configurable par niche) |
+| IA Redaction | NVIDIA NIM — Mistral Large 675B (endpoint gratuit) |
 | IA Images | DALL-E 3 / Stability AI |
 | Stock photos | Unsplash + Pexels |
 | CMS | Shopify Admin API |

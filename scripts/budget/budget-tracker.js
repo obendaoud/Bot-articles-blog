@@ -2,10 +2,6 @@ const MODEL_COSTS = {
   // NVIDIA NIM — Free Endpoints (pas de cout API)
   'mistralai/mistral-large-3-675b-instruct-2512': { input: 0, output: 0 },
   'mistralai/mistral-nemotron': { input: 0, output: 0 },
-  // Anthropic (si utilise en fallback)
-  'claude-sonnet-4-6': { input: 3.0, output: 15.0 },
-  'claude-haiku-4-5': { input: 0.80, output: 4.0 },
-  'claude-opus-4-6': { input: 15.0, output: 75.0 },
   // OpenAI (reference)
   'gpt-4o': { input: 2.50, output: 10.0 },
   'gpt-4o-mini': { input: 0.15, output: 0.60 },
@@ -42,7 +38,7 @@ export function createTracker(limits = {}) {
   }
 
   function estimateCost(model, inputTokens, outputTokens) {
-    const costs = MODEL_COSTS[model] || MODEL_COSTS['claude-sonnet-4-6'];
+    const costs = MODEL_COSTS[model] || MODEL_COSTS['mistralai/mistral-large-3-675b-instruct-2512'];
     return (inputTokens / 1_000_000) * costs.input + (outputTokens / 1_000_000) * costs.output;
   }
 

@@ -95,7 +95,7 @@ const FAKE_NICHE_CONFIG = {
     keywords: ['carte Pokemon', 'Pokemon TCG', 'booster Pokemon', 'leak Pokemon', 'extension Pokemon'],
   },
   writer: {
-    model: 'claude-sonnet-4-6',
+    model: 'mistralai/mistral-large-3-675b-instruct-2512',
     tone: 'passione, accessible',
     word_count_min: 1200,
     word_count_max: 1800,
@@ -398,30 +398,31 @@ describe('ACCEPTANCE — Stage 3 : Budget tracker avec clés fictives', () => {
       maxDailyArticles: 5,
     });
 
-    // Simuler appel 1: génération d'article (Claude Sonnet)
-    const call1 = tracker.recordUsage('claude-sonnet-4-6', 5000, 3000, 'article');
-    // cost = (5000/1M)*3.0 + (3000/1M)*15.0 = 0.015 + 0.045 = 0.06
-    expect(call1.cost).toBeCloseTo(0.06, 4);
+    // Simuler appel 1: génération d'article (NVIDIA NIM = gratuit)
+    const call1 = tracker.recordUsage('mistralai/mistral-large-3-675b-instruct-2512', 5000, 3000, 'article');
+    expect(call1.cost).toBe(0); // endpoint gratuit
 
     // Simuler appel 2: autre article
-    const call2 = tracker.recordUsage('claude-sonnet-4-6', 8000, 4000, 'article');
-    // cost = 0.024 + 0.06 = 0.084
-    expect(call2.cost).toBeCloseTo(0.084, 4);
-    expect(call2.totalDaily).toBeCloseTo(0.144, 4);
+    const call2 = tracker.recordUsage('mistralai/mistral-large-3-675b-instruct-2512', 8000, 4000, 'article');
+    expect(call2.cost).toBe(0);
+    expect(call2.totalDaily).toBe(0);
 
-    // Budget toujours OK
+    // Budget toujours OK (pas de coût)
     const status = tracker.canProceed();
     expect(status.allowed).toBe(true);
-    expect(status.budget.dailySpend).toBeCloseTo(0.144, 4);
+    expect(status.budget.dailySpend).toBe(0);
     expect(status.budget.articlesToday).toBe(2);
   });
 
   it('bloque quand le budget journalier est dépassé', () => {
     const tracker = createTracker({ maxDailyUsd: 0.10 });
 
-    // Un seul appel qui dépasse le budget
-    tracker.recordUsage('claude-opus-4-6', 10000, 5000, 'article');
-    // cost = (10000/1M)*15.0 + (5000/1M)*75.0 = 0.15 + 0.375 = 0.525
+    // Un seul appel GPT-4o qui dépasse le budget
+    tracker.recordUsage('gpt-4o', 10000, 5000, 'article');
+    // cost = (10000/1M)*2.50 + (5000/1M)*10.0 = 0.025 + 0.05 = 0.075 (< 0.10)
+    // On force un deuxieme appel pour depasser
+    tracker.recordUsage('gpt-4o', 100000, 50000, 'article');
+    // cost2 = 0.25 + 0.50 = 0.75 → total = 0.825 > 0.10
 
     const status = tracker.canProceed();
     expect(status.allowed).toBe(false);
@@ -452,7 +453,7 @@ describe('ACCEPTANCE — Stage 3 : Budget tracker avec clés fictives', () => {
 
   it('génère un rapport complet avec historique', () => {
     const tracker = createTracker({ maxDailyUsd: 10, maxMonthlyUsd: 200 });
-    tracker.recordUsage('claude-sonnet-4-6', 5000, 3000, 'article');
+    tracker.recordUsage('mistralai/mistral-large-3-675b-instruct-2512', 5000, 3000, 'article');
     tracker.recordUsage('gpt-4o', 2000, 1000, 'enrichment');
 
     const report = tracker.getReport();
@@ -466,8 +467,8 @@ describe('ACCEPTANCE — Stage 3 : Budget tracker avec clés fictives', () => {
   it('calcule correctement les coûts pour chaque modèle', () => {
     const tracker = createTracker();
     const models = [
-      { model: 'claude-sonnet-4-6', input: 1_000_000, output: 1_000_000, expectedCost: 3.0 + 15.0 },
-      { model: 'claude-haiku-4-5', input: 1_000_000, output: 1_000_000, expectedCost: 0.80 + 4.0 },
+      { model: 'mistralai/mistral-large-3-675b-instruct-2512', input: 1_000_000, output: 1_000_000, expectedCost: 0 },
+      { model: 'mistralai/mistral-nemotron', input: 1_000_000, output: 1_000_000, expectedCost: 0 },
       { model: 'gpt-4o', input: 1_000_000, output: 1_000_000, expectedCost: 2.50 + 10.0 },
       { model: 'gpt-4o-mini', input: 1_000_000, output: 1_000_000, expectedCost: 0.15 + 0.60 },
     ];
@@ -975,8 +976,8 @@ describe('ACCEPTANCE — Stage 8 : Pipeline intégration end-to-end', () => {
     expect(aiParsed.bodyHtml).toContain('<h2>');
 
     // Enregistrer l'usage budget
-    const usage = tracker.recordUsage('claude-sonnet-4-6', 6000, 4000, 'article');
-    expect(usage.cost).toBeGreaterThan(0);
+    const usage = tracker.recordUsage('mistralai/mistral-large-3-675b-instruct-2512', 6000, 4000, 'article');
+    expect(usage.cost).toBe(0); // NVIDIA NIM = endpoint gratuit
 
     // ── STEP 6: Build article record ──
     const article = buildArticleRecord(brief, aiParsed, ['Pokemon', 'Stellar Crown']);
@@ -1034,7 +1035,7 @@ describe('ACCEPTANCE — Stage 8 : Pipeline intégration end-to-end', () => {
 
   it('bloque le pipeline si le budget est épuisé', () => {
     const tracker = createTracker({ maxDailyUsd: 0.001 });
-    tracker.recordUsage('claude-opus-4-6', 10000, 5000, 'article');
+    tracker.recordUsage('gpt-4o', 10000, 5000, 'article');
 
     const status = tracker.canProceed();
     expect(status.allowed).toBe(false);
