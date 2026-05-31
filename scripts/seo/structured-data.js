@@ -100,6 +100,6 @@ export function generateStructuredDataScript(article, siteConfig) {
   if (faqs.length >= 2) schemas.push(buildFAQPage(faqs));
 
   return schemas
-    .map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
+    .map(s => `<script type="application/ld+json">${JSON.stringify(s).replace(/<\//g, '<\\/')}</script>`)
     .join('\n');
 }

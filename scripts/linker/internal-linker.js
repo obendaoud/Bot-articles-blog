@@ -27,7 +27,7 @@ export function insertInternalLinks(html, opportunities) {
     if (inserted.has(opp.url)) continue;
 
     const regex = new RegExp(`(?<!<a[^>]*>)\\b(${escapeRegex(opp.keyword)})\\b(?![^<]*<\\/a>)`, 'i');
-    const link = `<a href="${opp.url}" title="${opp.title}">${opp.keyword}</a>`;
+    const link = `<a href="${escapeHtml(opp.url)}" title="${escapeHtml(opp.title)}">${escapeHtml(opp.keyword)}</a>`;
     const newHtml = enriched.replace(regex, link);
 
     if (newHtml !== enriched) {
@@ -66,6 +66,14 @@ function extractKeywordsFromTitle(title) {
     .split(/[\s:,\-—]+/)
     .filter(w => w.length > 3)
     .slice(0, 5);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function escapeRegex(str) {

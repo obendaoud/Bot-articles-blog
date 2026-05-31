@@ -111,7 +111,7 @@ const server = createServer((req, res) => {
   }
 
   if (req.method === 'GET' && url.pathname.startsWith('/article/')) {
-    const slug = url.pathname.replace('/article/', '');
+    const slug = url.pathname.replace('/article/', '').replace(/[^a-z0-9-]/gi, '');
     const file = join(OUTPUT_DIR, `${slug}.json`);
     if (!existsSync(file)) {
       res.writeHead(404, { 'Content-Type': 'text/plain' });
@@ -125,7 +125,7 @@ const server = createServer((req, res) => {
   }
 
   if (req.method === 'GET' && url.pathname.startsWith('/approve/')) {
-    const slug = url.pathname.replace('/approve/', '');
+    const slug = url.pathname.replace('/approve/', '').replace(/[^a-z0-9-]/gi, '');
     const file = join(OUTPUT_DIR, `${slug}.json`);
     if (existsSync(file)) {
       const article = JSON.parse(readFileSync(file, 'utf-8'));
@@ -139,7 +139,7 @@ const server = createServer((req, res) => {
   }
 
   if (req.method === 'GET' && url.pathname.startsWith('/reject/')) {
-    const slug = url.pathname.replace('/reject/', '');
+    const slug = url.pathname.replace('/reject/', '').replace(/[^a-z0-9-]/gi, '');
     const file = join(OUTPUT_DIR, `${slug}.json`);
     if (existsSync(file)) {
       const article = JSON.parse(readFileSync(file, 'utf-8'));

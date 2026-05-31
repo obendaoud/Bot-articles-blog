@@ -21,10 +21,18 @@ export function enrichArticleWithCards(html, cardInserts) {
   let enriched = html;
   for (const card of cardInserts) {
     const mention = new RegExp(`(${escapeRegex(card.name)})`, 'i');
-    const imgTag = `<figure class="card-image"><img src="${card.imageUrl}" alt="${card.alt}" loading="lazy"/><figcaption>${card.caption}</figcaption></figure>`;
+    const imgTag = `<figure class="card-image"><img src="${escapeHtml(card.imageUrl)}" alt="${escapeHtml(card.alt)}" loading="lazy"/><figcaption>${escapeHtml(card.caption)}</figcaption></figure>`;
     enriched = enriched.replace(mention, `$1\n${imgTag}`);
   }
   return enriched;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function escapeRegex(str) {

@@ -127,7 +127,7 @@ export function getSiloCoverage(topicMap, publishedArticles) {
   return {
     silos: coverage,
     overallCoverage: totalTarget > 0 ? Math.round((totalCurrent / totalTarget) * 100) : 0,
-    prioritySilo: coverage.sort((a, b) => b.gap - a.gap)[0]?.silo || null,
+    prioritySilo: [...coverage].sort((a, b) => b.gap - a.gap)[0]?.silo || null,
   };
 }
 

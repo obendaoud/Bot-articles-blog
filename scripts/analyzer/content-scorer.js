@@ -12,7 +12,8 @@ export function scoreItem(item, nicheKeywords) {
     if (contentLower.includes(kwLower)) score += 20;
   }
 
-  const ageHours = (Date.now() - new Date(item.publishedAt).getTime()) / (1000 * 60 * 60);
+  const publishedTime = new Date(item.publishedAt).getTime();
+  const ageHours = Number.isFinite(publishedTime) ? (Date.now() - publishedTime) / (1000 * 60 * 60) : Infinity;
   if (ageHours < 6) score += 100;
   else if (ageHours < 24) score += 50;
   else if (ageHours < 48) score += 20;

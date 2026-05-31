@@ -1,3 +1,11 @@
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 export function matchProducts(articleText, productsCache) {
   const matches = [];
   const textLower = articleText.toLowerCase();
@@ -23,7 +31,7 @@ export function matchProducts(articleText, productsCache) {
 }
 
 export function buildProductCta(product) {
-  return `<div class="product-cta"><a href="${product.url}" class="product-link"><img src="${product.imageUrl}" alt="${product.title}" loading="lazy"/><span>Retrouvez ${product.title} sur notre boutique</span></a></div>`;
+  return `<div class="product-cta"><a href="${escapeHtml(product.url)}" class="product-link"><img src="${escapeHtml(product.imageUrl)}" alt="${escapeHtml(product.title)}" loading="lazy"/><span>Retrouvez ${escapeHtml(product.title)} sur notre boutique</span></a></div>`;
 }
 
 export function insertProductLinks(html, products, maxProducts = 2) {
