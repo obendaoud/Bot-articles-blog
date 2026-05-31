@@ -4,88 +4,412 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="{{META_DESCRIPTION}}">
-  <title>{{TITLE}} — UPC France Preview</title>
+  <title>{{TITLE}} – UPC France</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #1a1a1a; line-height: 1.7; }
-    .preview-banner { background: #ff6b00; color: #fff; text-align: center; padding: 10px; font-size: 14px; position: sticky; top: 0; z-index: 100; }
-    .preview-banner a { color: #fff; margin-left: 12px; }
-    .container { max-width: 780px; margin: 0 auto; padding: 40px 20px; }
-    .meta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
-    .meta .tag { background: #e8e8e8; border-radius: 4px; padding: 4px 10px; font-size: 13px; }
-    .meta .tag.niche { background: #ff6b00; color: #fff; }
-    .meta .date { color: #666; font-size: 13px; line-height: 28px; }
-    h1 { font-size: 2.2em; line-height: 1.2; margin-bottom: 16px; }
-    .meta-desc { color: #555; font-style: italic; border-left: 3px solid #ff6b00; padding-left: 16px; margin-bottom: 32px; }
-    article { background: #fff; border-radius: 8px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-    article h2 { font-size: 1.5em; margin: 32px 0 16px; padding-bottom: 8px; border-bottom: 2px solid #f0f0f0; }
-    article h3 { font-size: 1.2em; margin: 24px 0 12px; }
-    article p { margin-bottom: 16px; }
-    article ul, article ol { margin: 0 0 16px 24px; }
-    article li { margin-bottom: 8px; }
-    article img { max-width: 100%; height: auto; border-radius: 6px; margin: 16px 0; }
-    article figure { margin: 20px 0; text-align: center; }
-    article figure img { max-width: 300px; }
-    article figcaption { font-size: 13px; color: #666; margin-top: 8px; }
-    article a { color: #ff6b00; text-decoration: none; }
-    article a:hover { text-decoration: underline; }
-    .card-image img { border: 1px solid #e0e0e0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    .product-cta { background: #fff8f0; border: 1px solid #ff6b00; border-radius: 8px; padding: 16px; margin: 20px 0; text-align: center; }
-    .product-cta a { font-weight: 600; }
-    .stats { background: #fff; border-radius: 8px; padding: 24px; margin-top: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-    .stats h3 { margin-bottom: 12px; font-size: 1em; color: #666; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .stat { background: #f9f9f9; border-radius: 6px; padding: 12px; text-align: center; }
-    .stat .value { font-size: 1.4em; font-weight: 700; color: #ff6b00; }
-    .stat .label { font-size: 12px; color: #888; }
-    .sources { margin-top: 24px; background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-    .sources h3 { margin-bottom: 12px; font-size: 1em; color: #666; }
-    .sources ul { list-style: none; padding: 0; }
-    .sources li { padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+
+    :root {
+      --upc-navy: #06246f;
+      --upc-gold: #fcd208;
+      --upc-gold-75: rgba(252, 210, 8, 0.75);
+      --upc-gold-50: rgba(252, 210, 8, 0.5);
+      --upc-white: #ffffff;
+      --upc-dark: #041a52;
+    }
+
+    body {
+      font-family: 'Radio Canada Big', sans-serif;
+      background: var(--upc-navy);
+      color: var(--upc-gold-75);
+      line-height: 1.76;
+      font-weight: 700;
+      font-size: 16.8px;
+    }
+
+    /* ── Announcement bar ── */
+    .announcement-bar {
+      background: var(--upc-dark);
+      color: var(--upc-gold);
+      text-align: center;
+      padding: 10px 20px;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+    .announcement-bar a { color: var(--upc-gold); text-decoration: none; }
+
+    /* ── Preview banner ── */
+    .preview-banner {
+      background: #e74c3c;
+      color: var(--upc-white);
+      text-align: center;
+      padding: 8px 20px;
+      font-size: 13px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .preview-banner a { color: var(--upc-white); margin-left: 12px; text-decoration: underline; }
+
+    /* ── Header ── */
+    .site-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 40px;
+      border-bottom: 1px solid rgba(252, 210, 8, 0.15);
+    }
+    .logo {
+      width: 120px;
+      height: auto;
+    }
+    .logo-text {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--upc-gold);
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+    .logo-text span {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-align: center;
+      color: var(--upc-gold-75);
+    }
+
+    /* ── Article layout ── */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--upc-gold-50);
+      margin-bottom: 24px;
+    }
+    .breadcrumb a {
+      color: var(--upc-gold-50);
+      text-decoration: none;
+    }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb .sep { margin: 0 8px; }
+
+    /* ── Title & meta ── */
+    h1 {
+      font-size: 2.4em;
+      line-height: 1.15;
+      color: var(--upc-white);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+    .article-date {
+      font-size: 13px;
+      color: var(--upc-gold-50);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    .meta-desc {
+      color: var(--upc-gold-75);
+      font-style: italic;
+      font-size: 15px;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(252, 210, 8, 0.15);
+    }
+    .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .tag {
+      background: rgba(252, 210, 8, 0.15);
+      color: var(--upc-gold);
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tag.niche {
+      background: var(--upc-gold);
+      color: var(--upc-navy);
+      font-weight: 700;
+    }
+
+    /* ── Article body ── */
+    article {
+      color: var(--upc-gold-75);
+    }
+    article h2 {
+      font-size: 24px;
+      color: var(--upc-gold);
+      margin: 40px 0 20px;
+      line-height: 1.3;
+    }
+    article h3 {
+      font-size: 20px;
+      color: var(--upc-gold);
+      margin: 28px 0 14px;
+    }
+    article p {
+      margin-bottom: 20px;
+    }
+    article ul, article ol {
+      margin: 0 0 20px 24px;
+    }
+    article li {
+      margin-bottom: 10px;
+    }
+    article a {
+      color: var(--upc-white);
+      text-decoration: underline;
+      text-decoration-color: rgba(255,255,255,0.4);
+      text-underline-offset: 3px;
+    }
+    article a:hover {
+      text-decoration-color: var(--upc-white);
+    }
+    article img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 16px 0;
+      display: block;
+    }
+    article figure {
+      margin: 28px auto;
+      text-align: center;
+    }
+    article figure img {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    article figcaption {
+      font-size: 14px;
+      color: var(--upc-gold-50);
+      font-style: italic;
+      margin-top: 10px;
+    }
+    article blockquote {
+      border-left: 3px solid var(--upc-gold);
+      padding-left: 20px;
+      margin: 20px 0;
+      color: var(--upc-gold-75);
+      font-style: italic;
+    }
+    article strong {
+      color: var(--upc-gold);
+    }
+
+    /* ── Card images ── */
+    .card-image {
+      background: rgba(252, 210, 8, 0.05);
+      border: 1px solid rgba(252, 210, 8, 0.15);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 24px auto;
+      max-width: 350px;
+    }
+    .card-image img {
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ── Product CTA ── */
+    .product-cta {
+      background: rgba(252, 210, 8, 0.1);
+      border: 2px solid var(--upc-gold);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 28px 0;
+      text-align: center;
+    }
+    .product-cta a {
+      color: var(--upc-gold);
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .product-cta img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    /* ── Stats panel (preview only) ── */
+    .preview-section {
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 2px solid rgba(252, 210, 8, 0.15);
+    }
+    .preview-section h3 {
+      color: var(--upc-gold-50);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat {
+      background: rgba(252, 210, 8, 0.08);
+      border: 1px solid rgba(252, 210, 8, 0.15);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat .value {
+      font-size: 1.6em;
+      font-weight: 700;
+      color: var(--upc-gold);
+    }
+    .stat .label {
+      font-size: 11px;
+      color: var(--upc-gold-50);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+    .sources {
+      margin-top: 20px;
+    }
+    .sources ul {
+      list-style: none;
+      padding: 0;
+    }
+    .sources li {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(252, 210, 8, 0.1);
+      font-size: 14px;
+      color: var(--upc-gold-50);
+    }
     .sources li:last-child { border: none; }
-    .actions { display: flex; gap: 12px; justify-content: center; margin-top: 32px; }
-    .actions a { display: inline-block; padding: 12px 32px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 16px; }
-    .btn-approve { background: #22c55e; color: #fff; }
-    .btn-reject { background: #ef4444; color: #fff; }
-    .btn-approve:hover { background: #16a34a; }
-    .btn-reject:hover { background: #dc2626; }
-    footer { text-align: center; padding: 40px; color: #999; font-size: 13px; }
+
+    /* ── Action buttons ── */
+    .actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 32px;
+    }
+    .actions a {
+      display: inline-block;
+      padding: 14px 40px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: opacity 0.2s;
+    }
+    .actions a:hover { opacity: 0.85; }
+    .btn-approve {
+      background: var(--upc-gold);
+      color: var(--upc-navy);
+    }
+    .btn-reject {
+      background: transparent;
+      color: #e74c3c;
+      border: 2px solid #e74c3c;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--upc-gold-50);
+      font-size: 13px;
+      border-top: 1px solid rgba(252, 210, 8, 0.1);
+      margin-top: 40px;
+    }
+    footer a { color: var(--upc-gold-75); text-decoration: none; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      h1 { font-size: 1.6em; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .actions { flex-direction: column; align-items: center; }
+    }
   </style>
 </head>
 <body>
   <div class="preview-banner">
-    PREVIEW — Cet article n'est pas encore publie
+    Preview — Cet article n'est pas encore publie
     <a href="/">Retour a la liste</a>
   </div>
+
+  <div class="announcement-bar">
+    Livraison GRATUITE a partir de 200&#8364; d'achat &rarr;
+  </div>
+
+  <header class="site-header">
+    <a href="/" class="logo-text">
+      UPC<span>FRANCE</span>
+    </a>
+  </header>
+
   <div class="container">
-    <div class="meta">
+    <nav class="breadcrumb">
+      <a href="/">Accueil</a>
+      <span class="sep">&rsaquo;</span>
+      <a href="/">Blog</a>
+      <span class="sep">&rsaquo;</span>
+      {{TITLE}}
+    </nav>
+
+    <div class="tags">
       <span class="tag niche">{{NICHE}}</span>
       {{TAGS_HTML}}
-      <span class="date">{{DATE}}</span>
     </div>
+
     <h1>{{TITLE}}</h1>
+    <div class="article-date">{{DATE}}</div>
     <p class="meta-desc">{{META_DESCRIPTION}}</p>
+
     <article>
       {{BODY_HTML}}
     </article>
-    <div class="stats">
+
+    <div class="preview-section">
       <h3>Statistiques de l'article</h3>
       <div class="stats-grid">
         <div class="stat"><div class="value">{{WORD_COUNT}}</div><div class="label">Mots</div></div>
         <div class="stat"><div class="value">{{IMAGE_COUNT}}</div><div class="label">Images</div></div>
-        <div class="stat"><div class="value">{{LINK_COUNT}}</div><div class="label">Liens internes</div></div>
+        <div class="stat"><div class="value">{{LINK_COUNT}}</div><div class="label">Liens</div></div>
         <div class="stat"><div class="value">{{SOURCE_COUNT}}</div><div class="label">Sources</div></div>
       </div>
     </div>
-    <div class="sources">
+
+    <div class="preview-section sources">
       <h3>Sources utilisees</h3>
       <ul>{{SOURCES_HTML}}</ul>
     </div>
+
     <div class="actions">
       <a href="/approve/{{SLUG}}" class="btn-approve">Approuver</a>
       <a href="/reject/{{SLUG}}" class="btn-reject">Rejeter</a>
     </div>
   </div>
-  <footer>UPC France — Preview Bot Articles Blog</footer>
+
+  <footer>
+    <a href="/">UPC France</a> — Preview Bot Articles Blog
+  </footer>
 </body>
 </html>
