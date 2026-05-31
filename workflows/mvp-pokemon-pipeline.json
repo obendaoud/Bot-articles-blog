@@ -172,28 +172,24 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
+        "url": "https://integrate.api.nvidia.com/v1/chat/completions",
         "authentication": "none",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
-            },
-            {
-              "name": "content-type",
+              "name": "Content-Type",
               "value": "application/json"
             },
             {
-              "name": "x-api-key",
-              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+              "name": "Authorization",
+              "value": "Bearer {{ $env.NVIDIA_API_KEY }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 2000,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.briefPrompt }}\"\n    }\n  ]\n}",
+        "jsonBody": "={\n  \"model\": \"mistralai/mistral-large-3-675b-instruct-2512\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.briefPrompt }}\"\n    }\n  ],\n  \"max_tokens\": 2048,\n  \"temperature\": 0.7,\n  \"top_p\": 0.9,\n  \"stream\": false\n}",
         "options": {}
       }
     },
@@ -208,7 +204,7 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const text = $input.first().json.content[0].text;\nconst jsonMatch = text.match(/\\{[\\s\\S]*\\}/);\nif (!jsonMatch) throw new Error('No JSON in brief response');\nreturn [{ json: { brief: JSON.parse(jsonMatch[0]) } }];"
+        "jsCode": "const text = $input.first().json.choices[0].message.content;\nconst jsonMatch = text.match(/\\{[\\s\\S]*\\}/);\nif (!jsonMatch) throw new Error('No JSON in brief response');\nreturn [{ json: { brief: JSON.parse(jsonMatch[0]) } }];"
       }
     },
     {
@@ -236,28 +232,24 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
+        "url": "https://integrate.api.nvidia.com/v1/chat/completions",
         "authentication": "none",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
-            },
-            {
-              "name": "content-type",
+              "name": "Content-Type",
               "value": "application/json"
             },
             {
-              "name": "x-api-key",
-              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+              "name": "Authorization",
+              "value": "Bearer {{ $env.NVIDIA_API_KEY }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 4000,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.writePrompt }}\"\n    }\n  ]\n}",
+        "jsonBody": "={\n  \"model\": \"mistralai/mistral-large-3-675b-instruct-2512\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.writePrompt }}\"\n    }\n  ],\n  \"max_tokens\": 4096,\n  \"temperature\": 0.7,\n  \"top_p\": 0.9,\n  \"stream\": false\n}",
         "options": {}
       }
     },
@@ -272,7 +264,7 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const text = $input.first().json.content[0].text;\nlet metaDescription = '';\nlet bodyHtml = text;\nconst metaMatch = text.match(/^META:\\s*(.+?)$/m);\nif (metaMatch) {\n  metaDescription = metaMatch[1].trim().slice(0, 160);\n  bodyHtml = text.replace(metaMatch[0], '').trim();\n}\nconst wordCount = bodyHtml.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().split(' ').length;\nif (wordCount < 800) throw new Error('Article too short: ' + wordCount + ' words');\nconst brief = $('Parse Brief').first().json.brief;\nconst slug = brief.titre.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');\nreturn [{ json: { title: brief.titre, slug, body_html: bodyHtml, meta_description: metaDescription, tags: brief.mots_cles_principaux, wordCount, brief } }];"
+        "jsCode": "const text = $input.first().json.choices[0].message.content;\nlet metaDescription = '';\nlet bodyHtml = text;\nconst metaMatch = text.match(/^META:\\s*(.+?)$/m);\nif (metaMatch) {\n  metaDescription = metaMatch[1].trim().slice(0, 160);\n  bodyHtml = text.replace(metaMatch[0], '').trim();\n}\nconst wordCount = bodyHtml.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().split(' ').length;\nif (wordCount < 800) throw new Error('Article too short: ' + wordCount + ' words');\nconst brief = $('Parse Brief').first().json.brief;\nconst slug = brief.titre.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');\nreturn [{ json: { title: brief.titre, slug, body_html: bodyHtml, meta_description: metaDescription, tags: brief.mots_cles_principaux, wordCount, brief } }];"
       }
     },
     {
