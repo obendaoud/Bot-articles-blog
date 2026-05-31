@@ -46,7 +46,7 @@ Workflow automatise de generation d'articles SEO orchestre par n8n (Docker). Cib
 
 - n8n (self-hosted Docker) pour l'orchestration
 - PostgreSQL pour la persistence
-- NVIDIA NIM (Mistral Large 675B, endpoint gratuit) pour la redaction
+- NVIDIA NIM (Mistral Nemotron, endpoint gratuit) pour la redaction
 - Shopify Admin API pour la publication
 - Reddit RSS, RSS, Scrapy pour la collecte
 - IndexNow pour la notification moteurs de recherche
